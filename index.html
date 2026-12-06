@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planta que Cresce — Mudas, Sementes e Serviços Ambientais</title>
+  <meta name="description" content="Planta que Cresce: mudas e sementes nativas do Cerrado e oferta de serviços ambientais." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Cabeçalho fixo em 2 linhas (modelo PLNTS) -->
+  <header class="site-header">
+    <div class="header-top container">
+      <a href="#inicio" class="brand-wordmark" aria-label="Planta que Cresce — Página inicial">
+        <span class="brand-main">PLANTA QUE CRESCE</span>
+        <span class="brand-sub">.cerrado</span>
+      </a>
+
+      <div class="header-search">
+        <input
+          type="search"
+          id="headerSearchInput"
+          placeholder="Olá, qual muda ou semente você procura?"
+          aria-label="Buscar mudas ou sementes"
+        />
+        <button class="search-icon-btn" id="headerSearchBtn" aria-label="Buscar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-icons">
+        <button class="icon-btn" id="openWishlistBtn" aria-label="Ver favoritos" title="Favoritos">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="icon-badge" id="wishlistCount">0</span>
+        </button>
+
+        <button class="icon-btn" onclick="openDirectWhatsapp()" aria-label="Atendimento no WhatsApp" title="WhatsApp">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="openCartBtn" aria-label="Abrir lista de orçamento" title="Lista de orçamento">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="icon-badge accent" id="cartCount">0</span>
+        </button>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu principal exato: Mudas | Sementes | Serviços | Contato -->
+    <div class="header-nav-bar">
+      <div class="container header-nav-inner" id="mainNav">
+        <nav class="nav-primary" aria-label="Menu principal">
+          <a href="#catalogo" onclick="selectFilterFromNav('mudas')">Mudas</a>
+          <a href="#catalogo" onclick="selectFilterFromNav('sementes')">Sementes</a>
+
+          <div class="nav-dropdown">
+            <a href="#servicos" class="nav-highlight nav-dropdown-trigger">
+              <span>Serviços</span>
+              <svg class="nav-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </a>
+            <div class="dropdown-menu">
+              <a href="#servicos" onclick="requestService('Projetos de recuperação florestal e proteção de nascentes')">Projetos de recuperação florestal e proteção de nascentes</a>
+              <a href="#servicos" onclick="requestService('Projeto produtor de água')">Projeto produtor de água</a>
+              <a href="#servicos" onclick="requestService('Tratamento de lixo')">Tratamento de lixo</a>
+              <a href="#servicos" onclick="requestService('Tratamento de dejetos animais')">Tratamento de dejetos animais</a>
+              <a href="#servicos" onclick="requestService('Licenciamento ambiental')">Licenciamento ambiental</a>
+              <a href="#servicos" onclick="requestService('PRAD')">PRAD</a>
+              <a href="#servicos" onclick="requestService('Educação Ambiental')">Educação Ambiental</a>
+              <a href="#servicos" onclick="requestService('Georreferenciamento')">Georreferenciamento</a>
+            </div>
+          </div>
+
+          <a href="#contato">Contato</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Faixa de confiança (USP strip) -->
+  <div class="usp-strip">
+    <div class="container usp-inner">
+      <span><strong>57 espécies</strong> <em>em mudas e sementes do Cerrado</em></span>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. Hero Full-Bleed -->
+    <section class="hero-full" id="inicio">
+      <img src="img/hero-cerrado.jpg" alt="Viveiro de mudas nativas do Cerrado" class="hero-bg-img" />
+      <div class="hero-scrim"></div>
+      <div class="container hero-overlay-content">
+        <h1>Cultivando a vida<br /><em>do Cerrado</em></h1>
+        <div class="hero-cta-row">
+          <a href="#catalogo" onclick="selectFilterFromNav('mudas')" class="pill-btn pill-white-outline">Ver mudas</a>
+          <a href="#catalogo" onclick="selectFilterFromNav('sementes')" class="pill-btn pill-white-soft">Ver sementes</a>
+        </div>
+        <svg class="hero-arrow" width="54" height="58" viewBox="0 0 60 65" fill="none" aria-hidden="true">
+          <path d="M12 4C28 14 38 30 34 56M34 56L22 46M34 56L46 47" stroke="#D8B74B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. Faixa de introdução -->
+    <section class="brand-intro">
+      <div class="container">
+        <div class="brand-intro-inner">
+          <p class="intro-lead">Como funciona a compra de mudas e sementes</p>
+          <p class="intro-copy">
+            Escolha as mudas e sementes nativas do Cerrado no catálogo abaixo, clique no carrinho para montar sua lista de orçamento e envie seu pedido direto pelo WhatsApp. Nossa equipe retorna com valores, disponibilidade e condições de entrega.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Catálogo: Mudas e Sementes -->
+    <section class="section-cream catalog-section" id="catalogo">
+      <div class="container">
+        <div class="editorial-heading-row">
+          <div>
+            <h2 id="catalogHeading">Lista de <em>mudas</em></h2>
+            <p class="section-desc" id="catalogSubtitle">Selecione as mudas desejadas para montar sua lista de orçamento e enviar diretamente pelo WhatsApp.</p>
+          </div>
+          <span class="catalog-counter" id="catalogCounter"></span>
+        </div>
+
+        <div class="filter-pills" role="tablist" aria-label="Alternar entre Mudas e Sementes">
+          <button class="filter-pill active" data-filter="mudas">Mudas (19)</button>
+          <button class="filter-pill" data-filter="sementes">Sementes (38)</button>
+        </div>
+
+        <div class="catalog-split" id="catalogSplit">
+          <!-- Coluna Esquerda: Carrossel Grande em Destaque sobre folhagem -->
+          <div class="catalog-carousel-panel" id="catalogCarouselPanel" aria-label="Carrossel de espécies em destaque">
+            <img src="img/folhagem-destaque.jpg" alt="" class="carousel-panel-bg" aria-hidden="true" />
+            <div class="carousel-panel-scrim" aria-hidden="true"></div>
+
+            <div class="carousel-panel-header">
+              <span class="carousel-panel-kicker" id="carouselKicker">Destaques em mudas</span>
+              <div class="carousel-panel-nav">
+                <button class="carousel-arrow-btn" id="carouselPrevBtn" type="button" aria-label="Espécie anterior">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <button class="carousel-arrow-btn" id="carouselNextBtn" type="button" aria-label="Próxima espécie">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="carousel-stage-card" id="carouselStageCard">
+              <!-- Slide atual renderizado via JS -->
+            </div>
+
+            <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Selecionar foto do carrossel">
+              <!-- Indicadores renderizados via JS -->
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Grade com as 6 primeiras mudas ou sementes alinhadas ao carrossel -->
+          <div class="catalog-side-column">
+            <div class="plnts-grid catalog-side-grid" id="productsGrid">
+              <!-- Renderizado via JS (primeiras 6) -->
+            </div>
+          </div>
+        </div>
+
+        <div class="plnts-grid four-cols catalog-extra-grid" id="catalogExtraGrid" hidden>
+          <!-- Demais espécies exibidas ao clicar em Ver todas -->
+        </div>
+
+        <div class="catalog-more-actions" id="catalogMoreActions">
+          <button type="button" class="pill-btn pill-dark-solid" id="viewAllMudasBtn">
+            Ver todas as mudas
+          </button>
+          <button type="button" class="pill-btn pill-dark-outline" id="viewAllSementesBtn">
+            Ver todas as sementes
+          </button>
+        </div>
+
+        <p class="empty-state" id="emptyState" hidden>
+          Nenhuma espécie encontrada com esse termo. Tente buscar por outro nome popular ou científico.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Vitrine de 4 cards (alinhada aos 4 itens do menu) -->
+    <section class="section-cream category-showcase">
+      <div class="container">
+        <div class="category-cards-grid">
+          <a href="#catalogo" onclick="selectFilterFromNav('mudas')" class="cat-portrait-card">
+            <img src="img/ipe-amarelo.jpg" alt="Mudas do Cerrado" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Mudas</h3>
+            <span class="pill-btn pill-frosted">Ver mudas</span>
+          </a>
+
+          <a href="#catalogo" onclick="selectFilterFromNav('sementes')" class="cat-portrait-card">
+            <img src="img/pequi.jpg" alt="Sementes do Cerrado" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Sementes</h3>
+            <span class="pill-btn pill-frosted">Ver sementes</span>
+          </a>
+
+          <a href="#servicos" class="cat-portrait-card">
+            <img src="img/hero-cerrado.jpg" alt="Serviços ambientais" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Serviços</h3>
+            <span class="pill-btn pill-frosted">Ver serviços</span>
+          </a>
+
+          <a href="#contato" class="cat-portrait-card">
+            <img src="img/cagaita.jpg" alt="Contato Planta que Cresce" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Contato</h3>
+            <span class="pill-btn pill-frosted">Fale conosco</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Serviços (Faixa Verde Sálvia #A4AD9D) -->
+    <section class="services-wrapper" id="servicos">
+      <div class="services-top-cream">
+        <div class="container services-intro-grid">
+          <div>
+            <h2>Oferta de <em>serviços</em></h2>
+            <p class="section-desc">
+              Soluções técnicas ambientais para propriedades rurais, empresas e projetos de recuperação.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="services-sage-band">
+        <div class="container">
+          <div class="services-cards-grid" id="servicesGrid">
+            <!-- Renderizado via JS com os 8 serviços exatos -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Bloco Color-Blocked Terracota (#8E4932) -->
+    <section class="terracotta-split">
+      <div class="terracotta-photo">
+        <img src="img/baru.jpg" alt="Baru — Dipteryx alata" />
+      </div>
+      <div class="terracotta-panel">
+        <span class="brush-title light">Recuperação &amp; Nascentes</span>
+        <h2>Projetos de recuperação florestal e <em>proteção de nascentes</em></h2>
+        <p>
+          Unimos o fornecimento de mudas e sementes nativas à execução de projetos ambientais completos, incluindo Projeto produtor de água, PRAD, Licenciamento ambiental e Georreferenciamento.
+        </p>
+        <div class="terracotta-actions">
+          <button class="pill-btn pill-cream-solid" onclick="requestService('Projetos de recuperação florestal e proteção de nascentes')">
+            Solicitar proposta
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Faixa Amarelo Ocre (#D8B74B) -->
+    <section class="ochre-banner">
+      <div class="container ochre-inner">
+        <div class="ochre-stars" aria-hidden="true">★ ★ ★ ★ ★</div>
+        <blockquote>
+          “Cada muda e cada semente nativa fortalece o solo, protege as nascentes e mantém viva a riqueza única do Cerrado brasileiro.”
+        </blockquote>
+        <span class="ochre-author">— Planta que Cresce</span>
+      </div>
+    </section>
+
+    <!-- 10. Seção Contato -->
+    <section class="section-cream contact-section" id="contato">
+      <div class="container contact-grid">
+        <div class="contact-info">
+          <span class="editorial-kicker">Contato</span>
+          <h2>Fale com a <em>Planta que Cresce</em></h2>
+          <p class="section-desc">
+            Solicite orçamento de mudas, sementes ou serviços ambientais. Envie sua mensagem abaixo para iniciar o atendimento direto pelo WhatsApp.
+          </p>
+          <div class="contact-details">
+            <div class="contact-detail-row">
+              <strong>Atendimento:</strong>
+              <span>Segunda a sábado, das 8h às 18h</span>
+            </div>
+            <div class="contact-detail-row">
+              <strong>WhatsApp:</strong>
+              <span>(00) 00000-0000 *(substituir pelo seu número)*</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form" id="contactForm">
+          <label>
+            Seu nome
+            <input type="text" id="contactName" placeholder="Digite seu nome" required />
+          </label>
+          <label>
+            Assunto
+            <select id="contactTopic">
+              <option value="Orçamento de Mudas">Orçamento de Mudas</option>
+              <option value="Orçamento de Sementes">Orçamento de Sementes</option>
+              <option value="Serviços Ambientais">Serviços Ambientais</option>
+              <option value="Outro assunto">Outro assunto</option>
+            </select>
+          </label>
+          <label>
+            Mensagem
+            <textarea id="contactMessage" rows="4" placeholder="Conte quais espécies, quantidades ou serviço você precisa..." required></textarea>
+          </label>
+          <button type="submit" class="pill-btn pill-dark-solid full-width">
+            Enviar mensagem no WhatsApp
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 11. Faixa dobrável com resumo (Warm Stone #ECE9DF) -->
+    <section class="seo-accordion">
+      <div class="container">
+        <button class="seo-toggle" id="seoToggle" aria-expanded="false">
+          <span>Mudas, sementes do Cerrado e serviços ambientais</span>
+          <svg class="seo-chevron" id="seoChevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="seo-content" id="seoContent" hidden>
+          <p>
+            <strong>Mudas (19 espécies):</strong> Angico, Aroeira, Baru, Cagaita, Carobinha, Caroba, Chichá, Copaíba, Gonçalo-alves, Ipê-amarelo, Ipê-caraíba, Ipê-roxo, Ipê-branco, Jenipapo, Mirindiba, Mutamba, Pacari, Pequi e Tamboril-da-mata.<br /><br />
+            <strong>Sementes (38 espécies):</strong> catálogo completo de sementes nativas do Cerrado.<br /><br />
+            <strong>Serviços:</strong> Projetos de recuperação florestal e proteção de nascentes; Projeto produtor de água; Tratamento de lixo; Tratamento de dejetos animais; Licenciamento ambiental; PRAD; Educação Ambiental; Georreferenciamento.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. Rodapé Verde Oliva (#5F6B43) + Faixa Inferior Branca -->
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-col-brand">
+        <span class="footer-wordmark">PLANTA QUE CRESCE</span>
+        <p>Mudas, sementes nativas do Cerrado e serviços ambientais.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <a href="#catalogo" onclick="selectFilterFromNav('mudas')">Mudas</a>
+        <a href="#catalogo" onclick="selectFilterFromNav('sementes')">Sementes</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#contato">Contato</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Serviços</h4>
+        <a href="#servicos">Recuperação florestal e nascentes</a>
+        <a href="#servicos">Projeto produtor de água</a>
+        <a href="#servicos">Tratamento de lixo e dejetos</a>
+        <a href="#servicos">Licenciamento, PRAD, Educação e Geo</a>
+      </div>
+
+      <div class="footer-col footer-newsletter">
+        <h4>Atendimento rápido</h4>
+        <p>Envie sua dúvida ou pedido direto para o nosso WhatsApp.</p>
+        <div class="newsletter-row">
+          <input type="text" id="footerQuickMsg" placeholder="Escreva sua mensagem..." aria-label="Sua mensagem rápida" />
+          <button class="btn-ochre" id="footerQuickSendBtn">Enviar!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-white">
+      <div class="container footer-bottom-inner">
+        <span>Planta que Cresce • Mudas, Sementes e Serviços Ambientais</span>
+        <span>&copy; <span id="currentYear"></span> Planta que Cresce — Todos os direitos reservados.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Gaveta da Lista de Orçamento / Favoritos -->
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="side-drawer" id="cartDrawer" aria-label="Lista de orçamento" aria-hidden="true">
+    <div class="drawer-header">
+      <h3 id="drawerTitle">Sua lista de orçamento</h3>
+      <button class="drawer-close" id="closeDrawerBtn" aria-label="Fechar">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- Renderizado via JS -->
+    </div>
+
+    <div class="drawer-footer" id="drawerFooter">
+      <div class="drawer-summary">
+        <span>Total selecionado</span>
+        <strong id="cartTotalQty">0 itens</strong>
+      </div>
+      <button class="pill-btn pill-dark-solid full-width" id="checkoutWhatsappBtn">
+        Enviar orçamento no WhatsApp
+      </button>
+      <p class="drawer-hint">Confirmaremos valores, estoque e frete diretamente no WhatsApp.</p>
+    </div>
+  </aside>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
