@@ -144,8 +144,12 @@ const carouselNextBtn = document.getElementById("carouselNextBtn");
 const catalogCounter = document.getElementById("catalogCounter");
 const catalogHeading = document.getElementById("catalogHeading");
 const catalogSubtitle = document.getElementById("catalogSubtitle");
+const headerSearchContainer = document.getElementById("headerSearchContainer");
 const headerSearchInput = document.getElementById("headerSearchInput");
+const headerSearchClearBtn = document.getElementById("headerSearchClearBtn");
 const headerSearchBtn = document.getElementById("headerSearchBtn");
+const smartSearchDropdown = document.getElementById("smartSearchDropdown");
+const catalogClearSearchChip = document.getElementById("catalogClearSearchChip");
 const filterPills = document.querySelectorAll(".filter-pill");
 
 const cartCount = document.getElementById("cartCount");
@@ -360,23 +364,180 @@ function updateMoreButtons() {
   viewAllSementesBtn.classList.toggle("pill-dark-outline", activeTab !== "sementes");
 }
 
+function normalizeSearchText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function parseSearchIntent(rawQuery) {
+  const norm = normalizeSearchText(rawQuery);
+  if (!norm) return { intentTab: null, cleanNorm: "", rawTrimmed: "" };
+
+  const words = norm.split(/\s+/).filter(Boolean);
+  let intentTab = null;
+  const stopWords = new Set(["de", "do", "da", "dos", "das"]);
+  const remaining = [];
+
+  for (const w of words) {
+    if (w === "muda" || w === "mudas") {
+      intentTab = "mudas";
+    } else if (w === "semente" || w === "sementes") {
+      intentTab = "sementes";
+    } else {
+      remaining.push(w);
+    }
+  }
+
+  while (remaining.length > 1 && stopWords.has(remaining[0])) {
+    remaining.shift();
+  }
+
+  return {
+    intentTab,
+    cleanNorm: remaining.join(" "),
+    rawTrimmed: String(rawQuery || "").trim()
+  };
+}
+
+function itemMatchesQuery(item, cleanNorm) {
+  if (!cleanNorm) return true;
+  const hay = normalizeSearchText(`${item.name} ${item.scientific}`);
+  if (hay.includes(cleanNorm)) return true;
+
+  // Tolerância leve a erro de digitação (1 letra) para buscas >= 4 letras
+  if (cleanNorm.length >= 4) {
+    const tokens = hay.split(/[\s-]+/).filter(Boolean);
+    return tokens.some((tok) => {
+      if (Math.abs(tok.length - cleanNorm.length) > 2) return false;
+      const cmp = tok.slice(0, Math.max(cleanNorm.length, Math.min(tok.length, cleanNorm.length + 1)));
+      return editDistanceLeq1(cleanNorm, cmp);
+    });
+  }
+  return false;
+}
+
+function editDistanceLeq1(a, b) {
+  if (a === b) return true;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      edits++;
+      if (edits > 1) return false;
+      if (la > lb) i++;
+      else if (lb > la) j++;
+      else {
+        i++;
+        j++;
+      }
+    }
+  }
+  if (i < la || j < lb) edits++;
+  return edits <= 1;
+}
+
+// Diretório unificado das 39 espécies (juntando muda + semente de mesma espécie)
+const speciesDirectory = (() => {
+  const map = new Map();
+  for (const item of seedlingsList) {
+    const key = normalizeSearchText(item.name);
+    map.set(key, {
+      key,
+      name: item.name,
+      scientific: item.scientific,
+      nameNorm: key,
+      sciNorm: normalizeSearchText(item.scientific),
+      tokens: key.split(/[\s-]+/).filter(Boolean),
+      sciTokens: normalizeSearchText(item.scientific).split(/[\s-]+/).filter(Boolean),
+      mudaItem: item,
+      sementeItem: null
+    });
+  }
+  for (const item of seedsList) {
+    const key = normalizeSearchText(item.name);
+    if (map.has(key)) {
+      map.get(key).sementeItem = item;
+    } else {
+      map.set(key, {
+        key,
+        name: item.name,
+        scientific: item.scientific,
+        nameNorm: key,
+        sciNorm: normalizeSearchText(item.scientific),
+        tokens: key.split(/[\s-]+/).filter(Boolean),
+        sciTokens: normalizeSearchText(item.scientific).split(/[\s-]+/).filter(Boolean),
+        mudaItem: null,
+        sementeItem: item
+      });
+    }
+  }
+  return Array.from(map.values());
+})();
+
 function renderProducts(options = {}) {
   const { resetCarousel = true } = options;
-  const source = activeTab === "mudas" ? seedlingsList : seedsList;
-  const query = searchQuery.toLowerCase().trim();
+  const { intentTab, cleanNorm, rawTrimmed } = parseSearchIntent(searchQuery);
 
-  const filtered = source.filter((item) => {
-    const text = `${item.name} ${item.scientific}`.toLowerCase();
-    return text.includes(query);
-  });
+  if (intentTab && intentTab !== activeTab) {
+    activeTab = intentTab;
+    filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === activeTab));
+  }
 
-  // Exibe primeiro as espécies com foto para compor a vitrine ao lado do carrossel
-  const ordered = [
-    ...filtered.filter((item) => Boolean(item.image)),
-    ...filtered.filter((item) => !item.image)
-  ];
+  let source = activeTab === "mudas" ? seedlingsList : seedsList;
+  let filtered = source.filter((item) => itemMatchesQuery(item, cleanNorm));
 
-  const isExpanded = showAllCatalog || query.length > 0;
+  // Se não houver resultado na aba atual, verifica automaticamente na outra aba
+  if (cleanNorm && filtered.length === 0 && !intentTab) {
+    const otherTab = activeTab === "mudas" ? "sementes" : "mudas";
+    const otherSource = otherTab === "mudas" ? seedlingsList : seedsList;
+    const otherFiltered = otherSource.filter((item) => itemMatchesQuery(item, cleanNorm));
+    if (otherFiltered.length > 0) {
+      activeTab = otherTab;
+      source = otherSource;
+      filtered = otherFiltered;
+      filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === activeTab));
+    }
+  }
+
+  // Ordena resultados de busca priorizando prefixo no nome popular
+  let ordered;
+  if (cleanNorm) {
+    ordered = [...filtered].sort((a, b) => {
+      const an = normalizeSearchText(a.name);
+      const bn = normalizeSearchText(b.name);
+      const aStarts = an.startsWith(cleanNorm) ? 0 : 1;
+      const bStarts = bn.startsWith(cleanNorm) ? 0 : 1;
+      if (aStarts !== bStarts) return aStarts - bStarts;
+      return an.localeCompare(bn, "pt-BR");
+    });
+  } else {
+    ordered = [
+      ...filtered.filter((item) => Boolean(item.image)),
+      ...filtered.filter((item) => !item.image)
+    ];
+  }
+
+  if (catalogClearSearchChip) {
+    if (rawTrimmed.length > 0) {
+      catalogClearSearchChip.hidden = false;
+      catalogClearSearchChip.textContent = `Busca: "${rawTrimmed}" ✕`;
+    } else {
+      catalogClearSearchChip.hidden = true;
+    }
+  }
+
+  const isExpanded = showAllCatalog || rawTrimmed.length > 0;
   const primaryItems = ordered.slice(0, INITIAL_VISIBLE_COUNT);
   const extraItems = isExpanded ? ordered.slice(INITIAL_VISIBLE_COUNT) : [];
   const visibleCount = primaryItems.length + extraItems.length;
@@ -409,7 +570,7 @@ function renderProducts(options = {}) {
 
   emptyState.hidden = true;
   catalogSplit.hidden = false;
-  catalogMoreActions.hidden = query.length > 0;
+  catalogMoreActions.hidden = rawTrimmed.length > 0;
 
   const visibleItems = isExpanded ? ordered : primaryItems;
   const withPhotos = visibleItems.filter((item) => Boolean(item.image));
@@ -465,6 +626,7 @@ function selectFilterFromNav(tab) {
   showAllCatalog = false;
   searchQuery = "";
   headerSearchInput.value = "";
+  if (typeof updateSearchClearVisibility === "function") updateSearchClearVisibility();
   filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === tab));
   renderProducts();
   document.querySelector(".header-nav-bar").classList.remove("open");
@@ -473,6 +635,7 @@ function selectFilterFromNav(tab) {
 function handleViewAllClick(targetTab) {
   searchQuery = "";
   headerSearchInput.value = "";
+  if (typeof updateSearchClearVisibility === "function") updateSearchClearVisibility();
   const tabChanged = activeTab !== targetTab;
   if (!tabChanged && showAllCatalog) {
     showAllCatalog = false;
@@ -639,6 +802,7 @@ filterPills.forEach((btn) => {
     btn.classList.add("active");
     activeTab = btn.dataset.filter;
     showAllCatalog = false;
+    updateSearchClearVisibility();
     renderProducts();
   });
 });
@@ -646,20 +810,415 @@ filterPills.forEach((btn) => {
 viewAllMudasBtn.addEventListener("click", () => handleViewAllClick("mudas"));
 viewAllSementesBtn.addEventListener("click", () => handleViewAllClick("sementes"));
 
-function handleHeaderSearch() {
-  searchQuery = headerSearchInput.value;
-  renderProducts();
+// ==================== SISTEMA DE BUSCA INTELIGENTE (ESTILO RENNER) ====================
+const POPULAR_SEARCH_KEYS = ["ipe-amarelo", "pequi", "cagaita", "baru", "araticum"];
+let activeSuggestionIdx = -1;
+let currentSuggestionActions = [];
+
+const LOUPE_SVG = `
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="7.5"></circle>
+    <line x1="20" y1="20" x2="16.3" y2="16.3"></line>
+  </svg>
+`;
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
+function highlightMatchHtml(originalText, cleanNorm) {
+  if (!cleanNorm) return escapeHtml(originalText);
+  const normText = normalizeSearchText(originalText);
+  const start = normText.indexOf(cleanNorm);
+  if (start === -1) return escapeHtml(originalText);
+  const end = start + cleanNorm.length;
+  return (
+    escapeHtml(originalText.slice(0, start)) +
+    `<span class="suggestion-match">${escapeHtml(originalText.slice(start, end))}</span>` +
+    escapeHtml(originalText.slice(end))
+  );
+}
+
+function scoreSpeciesEntry(entry, cleanNorm, intentTab) {
+  if (intentTab === "mudas" && !entry.mudaItem) return 0;
+  if (intentTab === "sementes" && !entry.sementeItem) return 0;
+
+  let base = 0;
+  if (entry.nameNorm === cleanNorm) {
+    base = 130;
+  } else if (entry.nameNorm.startsWith(cleanNorm)) {
+    base = 105;
+  } else if (entry.tokens.some((t) => t.startsWith(cleanNorm))) {
+    base = 86;
+  } else if (entry.sciNorm.startsWith(cleanNorm) || entry.sciTokens.some((t) => t.startsWith(cleanNorm))) {
+    base = 74;
+  } else if (entry.nameNorm.includes(cleanNorm)) {
+    base = 58;
+  } else if (entry.sciNorm.includes(cleanNorm)) {
+    base = 46;
+  } else if (
+    cleanNorm.length >= 4 &&
+    entry.tokens.some((t) => editDistanceLeq1(cleanNorm, t.slice(0, Math.min(t.length, cleanNorm.length + 1))))
+  ) {
+    base = 34;
+  }
+
+  if (base === 0) return 0;
+
+  // Prioriza espécies disponíveis tanto em Mudas quanto em Sementes (ex.: Caroba, Cagaita, Carobinha)
+  if (entry.mudaItem && entry.sementeItem) base += 6;
+  else if (activeTab === "mudas" && entry.mudaItem) base += 3;
+  else if (activeTab === "sementes" && entry.sementeItem) base += 3;
+
+  return base;
+}
+
+function getRankedSpeciesForSearch(rawQuery) {
+  const { intentTab, cleanNorm } = parseSearchIntent(rawQuery);
+
+  if (!cleanNorm) {
+    let baseList = POPULAR_SEARCH_KEYS.map((k) => speciesDirectory.find((s) => s.key === k)).filter(Boolean);
+    if (intentTab === "mudas") {
+      baseList = speciesDirectory.filter((s) => Boolean(s.mudaItem)).slice(0, 6);
+    } else if (intentTab === "sementes") {
+      baseList = speciesDirectory.filter((s) => Boolean(s.sementeItem)).slice(0, 6);
+    }
+    return { matches: baseList, intentTab, cleanNorm, isDefaultPopular: true };
+  }
+
+  const scored = [];
+  for (const entry of speciesDirectory) {
+    const score = scoreSpeciesEntry(entry, cleanNorm, intentTab);
+    if (score > 0) scored.push({ entry, score });
+  }
+
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.entry.name.localeCompare(b.entry.name, "pt-BR");
+  });
+
+  return {
+    matches: scored.map((s) => s.entry),
+    intentTab,
+    cleanNorm,
+    isDefaultPopular: false
+  };
+}
+
+function buildSuggestedCardsList(matches, intentTab) {
+  const cards = [];
+  const preferMuda = intentTab === "mudas" || (!intentTab && activeTab === "mudas");
+
+  // Se houver apenas 1 ou 2 espécies encontradas, mostra as variações Muda + Semente lado a lado
+  if (matches.length > 0 && matches.length <= 2 && !intentTab) {
+    for (const sp of matches) {
+      if (sp.mudaItem) cards.push(sp.mudaItem);
+      if (sp.sementeItem) cards.push(sp.sementeItem);
+    }
+    return cards.slice(0, 5);
+  }
+
+  for (const sp of matches) {
+    if (cards.length >= 5) break;
+    let chosen = null;
+    if (intentTab === "mudas") chosen = sp.mudaItem;
+    else if (intentTab === "sementes") chosen = sp.sementeItem;
+    else if (preferMuda) chosen = sp.mudaItem || sp.sementeItem;
+    else chosen = sp.sementeItem || sp.mudaItem;
+
+    if (chosen) cards.push(chosen);
+  }
+
+  return cards;
+}
+
+function getAvailabilityLabel(sp) {
+  if (sp.mudaItem && sp.sementeItem) return "Muda e Semente";
+  if (sp.mudaItem) return "Muda";
+  return "Semente";
+}
+
+function openSmartSearchDropdown() {
+  renderSmartSearchDropdown();
+  smartSearchDropdown.hidden = false;
+  headerSearchInput.setAttribute("aria-expanded", "true");
+}
+
+function closeSmartSearchDropdown() {
+  smartSearchDropdown.hidden = true;
+  headerSearchInput.setAttribute("aria-expanded", "false");
+  activeSuggestionIdx = -1;
+}
+
+function updateSearchClearVisibility() {
+  headerSearchClearBtn.hidden = headerSearchInput.value.length === 0;
+}
+
+function selectSpeciesFromSearch(speciesKey, preferredType = null) {
+  const sp = speciesDirectory.find((s) => s.key === speciesKey);
+  if (!sp) return;
+
+  let targetTab = activeTab;
+  if (preferredType === "muda" && sp.mudaItem) targetTab = "mudas";
+  else if (preferredType === "semente" && sp.sementeItem) targetTab = "sementes";
+  else if (activeTab === "mudas" && !sp.mudaItem && sp.sementeItem) targetTab = "sementes";
+  else if (activeTab === "sementes" && !sp.sementeItem && sp.mudaItem) targetTab = "mudas";
+
+  activeTab = targetTab;
+  filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === activeTab));
+
+  headerSearchInput.value = sp.name;
+  searchQuery = sp.name;
+  updateSearchClearVisibility();
+  renderProducts({ resetCarousel: true });
+  closeSmartSearchDropdown();
+  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+}
+
+function selectProductItemFromSearch(itemId) {
+  const item = allItems.find((p) => p.id === itemId);
+  if (!item) return;
+
+  activeTab = item.type === "muda" ? "mudas" : "sementes";
+  filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === activeTab));
+
+  headerSearchInput.value = item.name;
+  searchQuery = item.name;
+  updateSearchClearVisibility();
+  renderProducts({ resetCarousel: true });
+  closeSmartSearchDropdown();
+  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+}
+
+function applyRawQueryToCatalog(queryText) {
+  headerSearchInput.value = queryText;
+  searchQuery = queryText;
+  updateSearchClearVisibility();
+  renderProducts({ resetCarousel: true });
+  closeSmartSearchDropdown();
+  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+}
+
+function clearCatalogSearch(keepDropdownOpen = false) {
+  headerSearchInput.value = "";
+  searchQuery = "";
+  showAllCatalog = false;
+  updateSearchClearVisibility();
+  renderProducts({ resetCarousel: true });
+  if (keepDropdownOpen) {
+    headerSearchInput.focus();
+    openSmartSearchDropdown();
+  } else {
+    closeSmartSearchDropdown();
+  }
+}
+
+function renderSmartSearchDropdown() {
+  const raw = headerSearchInput.value;
+  const { matches, intentTab, cleanNorm, isDefaultPopular } = getRankedSpeciesForSearch(raw);
+  currentSuggestionActions = [];
+  activeSuggestionIdx = -1;
+
+  if (matches.length === 0) {
+    smartSearchDropdown.innerHTML = `
+      <div class="search-empty-box">
+        Nenhuma muda ou semente encontrada para <strong>"${escapeHtml(raw.trim())}"</strong>.<br />
+        Tente buscar por nomes como <em>Cagaita</em>, <em>Ipê</em>, <em>Pequi</em>, <em>Baru</em> ou <em>Caroba</em>.
+      </div>
+    `;
+    return;
+  }
+
+  const topSuggestions = matches.slice(0, 5);
+  const suggestionRowsHtml = topSuggestions
+    .map((sp, idx) => {
+      currentSuggestionActions.push(() => selectSpeciesFromSearch(sp.key, intentTab === "mudas" ? "muda" : intentTab === "sementes" ? "semente" : null));
+      return `
+        <li>
+          <button type="button" class="search-suggestion-btn" data-suggestion-idx="${idx}">
+            <span class="suggestion-loupe">${LOUPE_SVG}</span>
+            <span class="suggestion-text">
+              ${highlightMatchHtml(sp.name, cleanNorm)}
+              <span class="suggestion-sci-inline">${highlightMatchHtml(sp.scientific, cleanNorm)}</span>
+            </span>
+            <span class="suggestion-badge">${getAvailabilityLabel(sp)}</span>
+          </button>
+        </li>
+      `;
+    })
+    .join("");
+
+  let viewAllRowHtml = "";
+  if (!isDefaultPopular && matches.length > 1) {
+    const viewIdx = currentSuggestionActions.length;
+    const trimmed = raw.trim();
+    currentSuggestionActions.push(() => applyRawQueryToCatalog(trimmed));
+    viewAllRowHtml = `
+      <li>
+        <button type="button" class="search-suggestion-btn" data-suggestion-idx="${viewIdx}">
+          <span class="suggestion-loupe">${LOUPE_SVG}</span>
+          <span class="suggestion-text">
+            Ver todas com "<span class="suggestion-match">${escapeHtml(trimmed)}</span>" (${matches.length} espécies)
+          </span>
+        </button>
+      </li>
+    `;
+  }
+
+  const suggestedCards = buildSuggestedCardsList(matches, intentTab);
+  const cardsHtml = suggestedCards
+    .map(
+      (item) => `
+        <button type="button" class="search-product-card" data-product-id="${item.id}">
+          <div class="search-product-thumb">
+            <img src="${item.image}" alt="${escapeHtml(item.typeLabel)} de ${escapeHtml(item.name)}" loading="lazy" />
+            <span class="search-product-tag">${item.typeLabel}</span>
+          </div>
+          <span class="search-product-name">${escapeHtml(item.name)}</span>
+          <span class="search-product-sci">${escapeHtml(item.scientific)}</span>
+        </button>
+      `
+    )
+    .join("");
+
+  const topSectionHeader = isDefaultPopular
+    ? `<div class="search-suggestions-header"><span class="search-section-label">Buscas mais procuradas</span></div>`
+    : "";
+
+  const bottomTitle = isDefaultPopular ? "ESPÉCIES EM DESTAQUE" : "ESPÉCIES SUGERIDAS";
+  const viewAllActionHtml = !isDefaultPopular
+    ? `<button type="button" class="search-view-all-btn" id="dropdownViewAllBtn">Ver resultados (${matches.length}) →</button>`
+    : "";
+
+  smartSearchDropdown.innerHTML = `
+    ${topSectionHeader}
+    <ul class="search-suggestions-list" role="listbox">
+      ${suggestionRowsHtml}
+      ${viewAllRowHtml}
+    </ul>
+
+    <div class="search-dropdown-divider"></div>
+
+    <div class="search-products-section">
+      <div class="search-products-header">
+        <span class="search-section-label">${bottomTitle}</span>
+        ${viewAllActionHtml}
+      </div>
+      <div class="search-products-grid">
+        ${cardsHtml}
+      </div>
+    </div>
+  `;
+
+  smartSearchDropdown.querySelectorAll(".search-suggestion-btn[data-suggestion-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.suggestionIdx);
+      if (currentSuggestionActions[idx]) currentSuggestionActions[idx]();
+    });
+  });
+
+  smartSearchDropdown.querySelectorAll(".search-product-card[data-product-id]").forEach((card) => {
+    card.addEventListener("click", () => {
+      selectProductItemFromSearch(card.dataset.productId);
+    });
+  });
+
+  const dropdownViewAllBtn = document.getElementById("dropdownViewAllBtn");
+  if (dropdownViewAllBtn) {
+    dropdownViewAllBtn.addEventListener("click", () => applyRawQueryToCatalog(raw.trim()));
+  }
+}
+
+function updateActiveSuggestionHighlight() {
+  const buttons = smartSearchDropdown.querySelectorAll(".search-suggestion-btn[data-suggestion-idx]");
+  buttons.forEach((btn, idx) => {
+    btn.classList.toggle("is-active", idx === activeSuggestionIdx);
+  });
+}
+
+function handleHeaderSearch() {
+  searchQuery = headerSearchInput.value;
+  updateSearchClearVisibility();
+  renderProducts();
+  openSmartSearchDropdown();
+}
+
+headerSearchInput.addEventListener("focus", () => {
+  openSmartSearchDropdown();
+});
+
 headerSearchInput.addEventListener("input", handleHeaderSearch);
+
+headerSearchClearBtn.addEventListener("click", () => {
+  clearCatalogSearch(true);
+});
+
+if (catalogClearSearchChip) {
+  catalogClearSearchChip.addEventListener("click", () => {
+    clearCatalogSearch(false);
+  });
+}
+
 headerSearchBtn.addEventListener("click", () => {
-  handleHeaderSearch();
+  searchQuery = headerSearchInput.value;
+  renderProducts();
+  closeSmartSearchDropdown();
   document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
 });
+
 headerSearchInput.addEventListener("keydown", (e) => {
+  if (!smartSearchDropdown.hidden && currentSuggestionActions.length > 0) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeSuggestionIdx = (activeSuggestionIdx + 1) % currentSuggestionActions.length;
+      updateActiveSuggestionHighlight();
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeSuggestionIdx =
+        (activeSuggestionIdx - 1 + currentSuggestionActions.length) % currentSuggestionActions.length;
+      updateActiveSuggestionHighlight();
+      return;
+    }
+    if (e.key === "Tab" && headerSearchInput.value.trim().length > 0) {
+      const { matches } = getRankedSpeciesForSearch(headerSearchInput.value);
+      const pickIdx = activeSuggestionIdx >= 0 && activeSuggestionIdx < matches.length ? activeSuggestionIdx : 0;
+      if (matches[pickIdx] && normalizeSearchText(matches[pickIdx].name) !== normalizeSearchText(headerSearchInput.value)) {
+        e.preventDefault();
+        headerSearchInput.value = matches[pickIdx].name;
+        handleHeaderSearch();
+        return;
+      }
+    }
+  }
+
+  if (e.key === "Escape") {
+    closeSmartSearchDropdown();
+    headerSearchInput.blur();
+    return;
+  }
+
   if (e.key === "Enter") {
-    handleHeaderSearch();
+    e.preventDefault();
+    if (!smartSearchDropdown.hidden && activeSuggestionIdx >= 0 && currentSuggestionActions[activeSuggestionIdx]) {
+      currentSuggestionActions[activeSuggestionIdx]();
+      return;
+    }
+    searchQuery = headerSearchInput.value;
+    renderProducts();
+    closeSmartSearchDropdown();
     document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+document.addEventListener("click", (e) => {
+  if (!smartSearchDropdown.hidden && headerSearchContainer && !headerSearchContainer.contains(e.target)) {
+    closeSmartSearchDropdown();
   }
 });
 
