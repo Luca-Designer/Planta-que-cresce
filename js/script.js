@@ -1,72 +1,4 @@
-// Substitua pelo número real do seu WhatsApp com DDD (ex.: 5562999999999)
-const WHATSAPP_NUMBER = "5500000000000";
-
-// Lista de Sementes (38 espécies — fotos reais de frutos/sementes)
-const seedsList = [
-  { name: "Angico", scientific: "Anadenanthera colubrina", image: "img/especies/angico-semente.jpg" },
-  { name: "Angelim-bravo", scientific: "Andira vermifuga", image: "img/especies/angelim-bravo-semente.jpg" },
-  { name: "Angelim-da-mata", scientific: "Andira fraxinifolia", image: "img/especies/angelim-da-mata-semente.jpg" },
-  { name: "Angelim-do-cerrado", scientific: "Vatairea macrocarpa", image: "img/especies/angelim-do-cerrado-semente.jpg" },
-  { name: "Araticum", scientific: "Annona crassiflora", image: "img/especies/araticum-semente.jpg" },
-  { name: "Aroeira", scientific: "Myracrodruon urundeuva", image: "img/especies/aroeira-semente.jpg" },
-  { name: "Assa-peixe", scientific: "Vernonanthura polyanthes", image: "img/especies/assa-peixe-semente.jpg" },
-  { name: "Bacupari", scientific: "Salacia elliptica", image: "img/especies/bacupari-semente.jpg" },
-  { name: "Baru", scientific: "Dipteryx alata", image: "img/especies/baru-semente.jpg" },
-  { name: "Cagaita", scientific: "Eugenia dysenterica", image: "img/especies/cagaita-semente.jpg" },
-  { name: "Cajuzinho-do-cerrado", scientific: "Anacardium humile", image: "img/especies/cajuzinho-do-cerrado-semente.jpg" },
-  { name: "Cajueiro", scientific: "Anacardium occidentale", image: "img/especies/cajueiro-semente.jpg" },
-  { name: "Capitão-da-mata", scientific: "Terminalia argentea", image: "img/especies/capitao-da-mata-semente.jpg" },
-  { name: "Capitão-do-cerrado", scientific: "Terminalia fagifolia", image: "img/especies/capitao-do-cerrado-semente.jpg" },
-  { name: "Carobinha", scientific: "Jacaranda ulei", image: "img/especies/carobinha-semente.jpg" },
-  { name: "Caroba", scientific: "Jacaranda brasiliana", image: "img/especies/caroba-semente.jpg" },
-  { name: "Carvoeiro", scientific: "Tachigali vulgaris", image: "img/especies/carvoeiro-semente.jpg" },
-  { name: "Chichá", scientific: "Sterculia striata", image: "img/especies/chicha-semente.jpg" },
-  { name: "Copaíba", scientific: "Copaifera langsdorffii", image: "img/especies/copaiba-semente.jpg" },
-  { name: "Faveira", scientific: "Dimorphandra mollis", image: "img/especies/faveira-semente.jpg" },
-  { name: "Fedegosão", scientific: "Senna alata", image: "img/especies/fedegosao-semente.jpg" },
-  { name: "Farinha-seca", scientific: "Albizia niopoides", image: "img/especies/farinha-seca-semente.jpg" },
-  { name: "Gonçalo-alves", scientific: "Astronium fraxinifolium", image: "img/especies/goncalo-alves-semente.jpg" },
-  { name: "Ipê-amarelo", scientific: "Handroanthus ochraceus", image: "img/especies/ipe-amarelo-semente.jpg" },
-  { name: "Ipê-caraíba", scientific: "Tabebuia aurea", image: "img/especies/ipe-caraiba-semente.jpg" },
-  { name: "Ipê-roxo", scientific: "Handroanthus impetiginosus", image: "img/especies/ipe-roxo-semente.jpg" },
-  { name: "Jatobá-da-mata", scientific: "Hymenaea courbaril", image: "img/especies/jatoba-da-mata-semente.jpg" },
-  { name: "Jenipapo", scientific: "Genipa americana", image: "img/especies/jenipapo-semente.jpg" },
-  { name: "Lobeira", scientific: "Solanum lycocarpum", image: "img/especies/lobeira-semente.jpg" },
-  { name: "Macaúba", scientific: "Acrocomia aculeata", image: "img/especies/macauba-semente.jpg" },
-  { name: "Mirindiba", scientific: "Buchenavia tomentosa", image: "img/especies/mirindiba-semente.jpg" },
-  { name: "Mutamba", scientific: "Guazuma ulmifolia", image: "img/especies/mutamba-semente.jpg" },
-  { name: "Pacari", scientific: "Lafoensia pacari", image: "img/especies/pacari-semente.jpg" },
-  { name: "Pau-de-leite", scientific: "Himatanthus obovatus", image: "img/especies/pau-de-leite-semente.jpg" },
-  { name: "Pau-santo", scientific: "Kielmeyera coriacea", image: "img/especies/pau-santo-semente.jpg" },
-  { name: "Pau-terra", scientific: "Qualea grandiflora", image: "img/especies/pau-terra-semente.jpg" },
-  { name: "Pequi", scientific: "Caryocar brasiliense", image: "img/especies/pequi-semente.jpg" },
-  { name: "Tamboril-da-mata", scientific: "Enterolobium contortisiliquum", image: "img/especies/tamboril-da-mata-semente.jpg" }
-].map((item, idx) => ({ ...item, id: `semente-${idx + 1}`, type: "semente", typeLabel: "Semente" }));
-
-// Lista de Mudas (19 espécies — fotos reais de plantas/espécies do Cerrado)
-const seedlingsList = [
-  { name: "Angico", scientific: "Anadenanthera colubrina", featured: false, image: "img/especies/angico.jpg" },
-  { name: "Aroeira", scientific: "Myracrodruon urundeuva", featured: false, image: "img/especies/aroeira.jpg" },
-  { name: "Baru", scientific: "Dipteryx alata", featured: true, image: "img/especies/baru.jpg" },
-  { name: "Cagaita", scientific: "Eugenia dysenterica", featured: true, image: "img/especies/cagaita.jpg" },
-  { name: "Carobinha", scientific: "Jacaranda ulei", featured: false, image: "img/especies/carobinha.jpg" },
-  { name: "Caroba", scientific: "Jacaranda brasiliana", featured: false, image: "img/especies/caroba.jpg" },
-  { name: "Chichá", scientific: "Sterculia striata", featured: false, image: "img/especies/chicha.jpg" },
-  { name: "Copaíba", scientific: "Copaifera langsdorffii", featured: false, image: "img/especies/copaiba.jpg" },
-  { name: "Gonçalo-alves", scientific: "Astronium fraxinifolium", featured: false, image: "img/especies/goncalo-alves.jpg" },
-  { name: "Ipê-amarelo", scientific: "Handroanthus ochraceus", featured: true, image: "img/especies/ipe-amarelo.jpg" },
-  { name: "Ipê-caraíba", scientific: "Tabebuia aurea", featured: false, image: "img/especies/ipe-caraiba.jpg" },
-  { name: "Ipê-roxo", scientific: "Handroanthus impetiginosus", featured: false, image: "img/especies/ipe-roxo.jpg" },
-  { name: "Ipê-branco", scientific: "Tabebuia roseo-alba", featured: false, image: "img/especies/ipe-branco.jpg" },
-  { name: "Jenipapo", scientific: "Genipa americana", featured: false, image: "img/especies/jenipapo.jpg" },
-  { name: "Mirindiba", scientific: "Buchenavia tomentosa", featured: false, image: "img/especies/mirindiba.jpg" },
-  { name: "Mutamba", scientific: "Guazuma ulmifolia", featured: false, image: "img/especies/mutamba.jpg" },
-  { name: "Pacari", scientific: "Lafoensia pacari", featured: false, image: "img/especies/pacari.jpg" },
-  { name: "Pequi", scientific: "Caryocar brasiliense", featured: true, image: "img/especies/pequi.jpg" },
-  { name: "Tamboril-da-mata", scientific: "Enterolobium contortisiliquum", featured: false, image: "img/especies/tamboril-da-mata.jpg" }
-].map((item, idx) => ({ ...item, id: `muda-${idx + 1}`, type: "muda", typeLabel: "Muda" }));
-
-const allItems = [...seedlingsList, ...seedsList];
+// Os dados WHATSAPP_NUMBER, seedsList, seedlingsList e allItems vêm de js/catalogo-data.js
 
 // Oferta de Serviços (8 serviços exatos com fotos)
 const services = [
@@ -115,8 +47,8 @@ const services = [
 let activeTab = "mudas";
 let searchQuery = "";
 let showAllCatalog = false;
-let cart = [];
-let wishlist = [];
+let cart = loadStoredCart();
+let wishlist = loadStoredWishlist();
 let drawerMode = "cart";
 let carouselSlides = [];
 let carouselIndex = 0;
@@ -645,6 +577,7 @@ function handleViewAllClick(targetTab) {
   }
   filterPills.forEach((p) => p.classList.toggle("active", p.dataset.filter === activeTab));
   renderProducts({ resetCarousel: tabChanged });
+  if (typeof updateActiveNav === "function") updateActiveNav();
 }
 
 function toggleWishlist(itemId) {
@@ -653,6 +586,7 @@ function toggleWishlist(itemId) {
   } else {
     wishlist.push(itemId);
   }
+  saveStoredWishlist(wishlist);
   wishlistCount.textContent = wishlist.length;
   renderProducts({ resetCarousel: false });
   if (cartDrawer.classList.contains("open") && drawerMode === "wishlist") {
@@ -660,41 +594,76 @@ function toggleWishlist(itemId) {
   }
 }
 
-function addToCartById(itemId) {
+function addToCartById(itemId, sizeKey = DEFAULT_MUDA_SIZE_KEY) {
   const item = allItems.find((p) => p.id === itemId);
   if (!item) return;
 
-  const existing = cart.find((c) => c.id === itemId);
-  if (existing) existing.qty += 1;
-  else cart.push({ ...item, qty: 1 });
+  const resolvedSize = item.type === "muda" ? getMudaSizeOption(sizeKey).key : null;
+  const cartKey = makeCartKey(item.id, item.type, resolvedSize);
+  const existing = cart.find((c) => c.cartKey === cartKey);
 
+  if (existing) existing.qty += 1;
+  else cart.push({ ...item, sizeKey: resolvedSize, cartKey, qty: 1 });
+
+  saveStoredCart(cart);
   updateBadges();
+  if (typeof renderOrderSummary === "function") renderOrderSummary();
   openDrawer("cart");
 }
 
-function addToCart(type, name) {
+function addToCart(type, name, sizeKey = DEFAULT_MUDA_SIZE_KEY) {
   const item = allItems.find((p) => p.type === type && p.name === name);
-  if (item) addToCartById(item.id);
+  if (item) addToCartById(item.id, sizeKey);
 }
 
-function changeQty(itemId, delta) {
-  const item = cart.find((i) => i.id === itemId);
+function changeQty(cartKey, delta) {
+  const item = cart.find((i) => i.cartKey === cartKey || i.id === cartKey);
   if (!item) return;
   item.qty += delta;
-  if (item.qty <= 0) cart = cart.filter((i) => i.id !== itemId);
+  if (item.qty <= 0) cart = cart.filter((i) => i.cartKey !== item.cartKey);
+  saveStoredCart(cart);
   updateBadges();
   renderDrawer();
+  if (typeof renderOrderSummary === "function") renderOrderSummary();
 }
 
-function removeFromCart(itemId) {
-  cart = cart.filter((i) => i.id !== itemId);
+function changeMudaSize(cartKey, newSizeKey) {
+  const idx = cart.findIndex((i) => i.cartKey === cartKey || i.id === cartKey);
+  if (idx === -1) return;
+  const item = cart[idx];
+  if (item.type !== "muda") return;
+
+  const resolvedSize = getMudaSizeOption(newSizeKey).key;
+  const nextKey = makeCartKey(item.id, item.type, resolvedSize);
+  if (nextKey === item.cartKey) return;
+
+  const existingSame = cart.find((c, cIdx) => cIdx !== idx && c.cartKey === nextKey);
+  if (existingSame) {
+    existingSame.qty += item.qty;
+    cart.splice(idx, 1);
+  } else {
+    item.sizeKey = resolvedSize;
+    item.cartKey = nextKey;
+  }
+
+  saveStoredCart(cart);
   updateBadges();
   renderDrawer();
+  if (typeof renderOrderSummary === "function") renderOrderSummary();
+}
+
+function removeFromCart(cartKey) {
+  cart = cart.filter((i) => i.cartKey !== cartKey && i.id !== cartKey);
+  saveStoredCart(cart);
+  updateBadges();
+  renderDrawer();
+  if (typeof renderOrderSummary === "function") renderOrderSummary();
 }
 
 function updateBadges() {
   const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
   cartCount.textContent = totalQty;
+  wishlistCount.textContent = wishlist.length;
   cartTotalQtyEl.textContent = `${totalQty} ${totalQty === 1 ? "item" : "itens"}`;
 }
 
@@ -753,23 +722,41 @@ function renderDrawer() {
   }
 
   drawerBody.innerHTML = cart
-    .map(
-      (item) => `
+    .map((item) => {
+      const unitPrice = getCartItemUnitPrice(item);
+      const sizeSelectHtml =
+        item.type === "muda"
+          ? `<select class="drawer-size-select" aria-label="Tamanho da muda de ${item.name}" onchange="changeMudaSize('${item.cartKey}', this.value)">
+              ${MUDA_SIZES.map(
+                (sz) =>
+                  `<option value="${sz.key}" ${item.sizeKey === sz.key ? "selected" : ""}>${sz.label} — ${formatBRL(sz.price)}</option>`
+              ).join("")}
+            </select>`
+          : "";
+
+      const priceLabel =
+        unitPrice !== null
+          ? `${formatBRL(unitPrice)}/un • Total: ${formatBRL(unitPrice * item.qty)}`
+          : "Valor unitário sob consulta";
+
+      return `
       <div class="drawer-item">
         <div class="drawer-thumb">${item.image ? `<img src="${item.image}" alt="${item.name}" />` : item.type === "muda" ? "🌱" : "🌾"}</div>
         <div class="drawer-item-info">
           <h4>${item.name} (${item.typeLabel})</h4>
           <small>${item.scientific}</small>
+          ${sizeSelectHtml}
+          <span class="drawer-item-price">${priceLabel}</span>
           <div class="drawer-qty">
-            <button class="qty-btn" onclick="changeQty('${item.id}', -1)" aria-label="Diminuir">-</button>
+            <button class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir">-</button>
             <span>${item.qty}</span>
-            <button class="qty-btn" onclick="changeQty('${item.id}', 1)" aria-label="Aumentar">+</button>
-            <button class="remove-link" onclick="removeFromCart('${item.id}')">Remover</button>
+            <button class="qty-btn" onclick="changeQty('${item.cartKey}', 1)" aria-label="Aumentar">+</button>
+            <button class="remove-link" onclick="removeFromCart('${item.cartKey}')">Remover</button>
           </div>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
@@ -804,11 +791,9 @@ filterPills.forEach((btn) => {
     showAllCatalog = false;
     updateSearchClearVisibility();
     renderProducts();
+    if (typeof updateActiveNav === "function") updateActiveNav();
   });
 });
-
-viewAllMudasBtn.addEventListener("click", () => handleViewAllClick("mudas"));
-viewAllSementesBtn.addEventListener("click", () => handleViewAllClick("sementes"));
 
 // ==================== SISTEMA DE BUSCA INTELIGENTE (ESTILO RENNER) ====================
 const POPULAR_SEARCH_KEYS = ["ipe-amarelo", "pequi", "cagaita", "baru", "araticum"];
@@ -1227,26 +1212,430 @@ document.getElementById("openWishlistBtn").addEventListener("click", () => openD
 document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
 drawerOverlay.addEventListener("click", closeDrawer);
 
+const drawerReviewOrderBtn = document.getElementById("drawerReviewOrderBtn");
+if (drawerReviewOrderBtn) {
+  drawerReviewOrderBtn.addEventListener("click", () => {
+    closeDrawer();
+  });
+}
+
 document.getElementById("checkoutWhatsappBtn").addEventListener("click", () => {
   if (cart.length === 0) {
     alert("Adicione pelo menos um item à sua lista antes de enviar o orçamento.");
     return;
   }
-  const lines = cart.map(
-    (item) => `• ${item.qty}x ${item.typeLabel} de ${item.name} (${item.scientific})`
-  );
-  const total = cart.reduce((sum, item) => sum + item.qty, 0);
-  const msg = `Olá! Gostaria de solicitar um orçamento no site *Planta que Cresce*:\n\n${lines.join("\n")}\n\n*Total:* ${total} ${total === 1 ? "item" : "itens"}`;
+  const lines = cart.map((item) => {
+    if (item.type === "muda") {
+      const sz = getMudaSizeOption(item.sizeKey);
+      return `• ${item.qty}x Muda de ${item.name} (${sz.label}) — ${formatBRL(sz.price)}/un = ${formatBRL(sz.price * item.qty)}`;
+    }
+    return `• ${item.qty}x Semente de ${item.name} (${item.scientific}) — sob consulta`;
+  });
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const msg = `Olá! Gostaria de solicitar um orçamento no site *Planta que Cresce*:\n\n${lines.join("\n")}\n\n*Total de itens:* ${totalQty}`;
   openDirectWhatsapp(msg);
 });
+
+// ==================== PEDIDO AUTOMÁTICO, FRETE POR CEP E CONFIRMAÇÃO ====================
+const orderSeedsTbody = document.getElementById("orderSeedsTbody");
+const orderMudasTbody = document.getElementById("orderMudasTbody");
+const summaryMudasSubtotal = document.getElementById("summaryMudasSubtotal");
+const summarySeedsSubtotal = document.getElementById("summarySeedsSubtotal");
+const summaryShippingValue = document.getElementById("summaryShippingValue");
+const summaryShippingNote = document.getElementById("summaryShippingNote");
+const summaryShippingDetail = document.getElementById("summaryShippingDetail");
+const summaryGrandTotal = document.getElementById("summaryGrandTotal");
+const summaryTotalFootnote = document.getElementById("summaryTotalFootnote");
+
+const orderCepInput = document.getElementById("orderCepInput");
+const calcShippingBtn = document.getElementById("calcShippingBtn");
+const cepStatusMsg = document.getElementById("cepStatusMsg");
+const contactAddressInput = document.getElementById("contactAddress");
+const mudaDeliveryRadios = document.querySelectorAll('input[name="mudaDeliveryMode"]');
+
+const paymentReceiptInput = document.getElementById("paymentReceiptInput");
+const receiptFileLabel = document.getElementById("receiptFileLabel");
+const receiptAttachedRow = document.getElementById("receiptAttachedRow");
+const receiptAttachedName = document.getElementById("receiptAttachedName");
+const removeReceiptBtn = document.getElementById("removeReceiptBtn");
+
+const confirmOrderYesBtn = document.getElementById("confirmOrderYesBtn");
+const confirmOrderNoBtn = document.getElementById("confirmOrderNoBtn");
+const orderConfirmNotice = document.getElementById("orderConfirmNotice");
+
+let lastCepInfo = null;
+let lastShippingResult = null;
+let orderConfirmationState = null; // "sim" | "nao" | null
+let attachedReceiptFile = null;
+
+function getSelectedMudaDeliveryMode() {
+  const checked = document.querySelector('input[name="mudaDeliveryMode"]:checked');
+  return checked ? checked.value : "entrega";
+}
+
+function recomputeShippingFromCachedCep() {
+  const mudasInCart = cart.filter((i) => i.type === "muda");
+  const seedsInCart = cart.filter((i) => i.type === "semente");
+  if (!lastCepInfo) {
+    lastShippingResult = null;
+    return;
+  }
+  lastShippingResult = calculateSimulatedShipping(lastCepInfo, {
+    hasMudas: mudasInCart.length > 0,
+    hasSementes: seedsInCart.length > 0,
+    mudaDeliveryMode: getSelectedMudaDeliveryMode()
+  });
+}
+
+function renderOrderSummary() {
+  if (!orderSeedsTbody || !orderMudasTbody) return;
+
+  const seedsInCart = cart.filter((i) => i.type === "semente");
+  const mudasInCart = cart.filter((i) => i.type === "muda");
+
+  // Tabela SEMENTES
+  if (seedsInCart.length === 0) {
+    orderSeedsTbody.innerHTML = `
+      <tr>
+        <td colspan="4" class="order-table-empty">
+          Nenhuma semente selecionada ainda. Selecione no catálogo para preencher automaticamente.
+        </td>
+      </tr>
+    `;
+  } else {
+    orderSeedsTbody.innerHTML = seedsInCart
+      .map((item) => {
+        const unit = getCartItemUnitPrice(item);
+        const rowTotal = unit !== null ? formatBRL(unit * item.qty) : "Sob consulta";
+        return `
+          <tr>
+            <td class="order-species-cell">
+              <strong>${escapeHtml(item.name)}</strong>
+              <small>${escapeHtml(item.scientific)}</small>
+            </td>
+            <td class="col-center">
+              <div class="order-qty-control">
+                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
+                <span class="order-qty-val">${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', 1)" aria-label="Aumentar quantidade">+</button>
+                <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
+              </div>
+            </td>
+            <td class="col-right">${formatBRL(unit)}</td>
+            <td class="col-right"><strong>${rowTotal}</strong></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // Tabela MUDAS (com tamanho e preços R$ 8 / R$ 12 / R$ 15)
+  if (mudasInCart.length === 0) {
+    orderMudasTbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="order-table-empty">
+          Nenhuma muda selecionada ainda. Selecione no catálogo para preencher automaticamente.
+        </td>
+      </tr>
+    `;
+  } else {
+    orderMudasTbody.innerHTML = mudasInCart
+      .map((item) => {
+        const sizeOpt = getMudaSizeOption(item.sizeKey);
+        const unitPrice = sizeOpt.price;
+        const rowTotal = unitPrice * item.qty;
+        return `
+          <tr>
+            <td class="order-species-cell">
+              <strong>${escapeHtml(item.name)}</strong>
+              <small>${escapeHtml(item.scientific)}</small>
+            </td>
+            <td>
+              <select class="order-size-select" aria-label="Tamanho da muda de ${escapeHtml(item.name)}" onchange="changeMudaSize('${item.cartKey}', this.value)">
+                ${MUDA_SIZES.map(
+                  (sz) =>
+                    `<option value="${sz.key}" ${item.sizeKey === sz.key ? "selected" : ""}>${sz.label} (${formatBRL(sz.price)})</option>`
+                ).join("")}
+              </select>
+            </td>
+            <td class="col-center">
+              <div class="order-qty-control">
+                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
+                <span class="order-qty-val">${item.qty}</span>
+                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', 1)" aria-label="Aumentar quantidade">+</button>
+                <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
+              </div>
+            </td>
+            <td class="col-right">${formatBRL(unitPrice)}</td>
+            <td class="col-right"><strong>${formatBRL(rowTotal)}</strong></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // Subtotais e Frete
+  const mudasSubtotalVal = mudasInCart.reduce(
+    (sum, item) => sum + getMudaSizeOption(item.sizeKey).price * item.qty,
+    0
+  );
+  const seedsSubtotalVal =
+    typeof SEED_UNIT_PRICE === "number"
+      ? seedsInCart.reduce((sum, item) => sum + SEED_UNIT_PRICE * item.qty, 0)
+      : null;
+
+  summaryMudasSubtotal.textContent = mudasInCart.length > 0 ? formatBRL(mudasSubtotalVal) : "R$ 0,00";
+  if (seedsInCart.length === 0) {
+    summarySeedsSubtotal.textContent = "Nenhum item";
+  } else if (seedsSubtotalVal !== null) {
+    summarySeedsSubtotal.textContent = formatBRL(seedsSubtotalVal);
+  } else {
+    const totalSeedsQty = seedsInCart.reduce((s, i) => s + i.qty, 0);
+    summarySeedsSubtotal.textContent = `Sob consulta (${totalSeedsQty} ${totalSeedsQty === 1 ? "item" : "itens"})`;
+  }
+
+  recomputeShippingFromCachedCep();
+
+  let shippingNumeric = 0;
+  if (mudasInCart.length === 0 && seedsInCart.length === 0) {
+    summaryShippingValue.textContent = "A calcular";
+    summaryShippingNote.textContent = "(adicione itens e informe o CEP)";
+    summaryShippingDetail.hidden = true;
+  } else if (mudasInCart.length > 0 && seedsInCart.length === 0 && getSelectedMudaDeliveryMode() === "retirada") {
+    summaryShippingValue.textContent = "Grátis";
+    summaryShippingNote.textContent = "(Retirada no local — DF)";
+    summaryShippingDetail.hidden = false;
+    summaryShippingDetail.className = "order-shipping-feedback";
+    summaryShippingDetail.textContent = "Retirada no local selecionada para suas mudas: frete R$ 0,00.";
+  } else if (lastShippingResult) {
+    shippingNumeric = lastShippingResult.totalShipping;
+    const details = [];
+    if (lastShippingResult.seedsLabel) details.push(lastShippingResult.seedsLabel);
+    if (lastShippingResult.mudasLabel) details.push(lastShippingResult.mudasLabel);
+
+    summaryShippingNote.textContent = `(CEP ${lastShippingResult.cepInfo.cep} — ${lastShippingResult.cepInfo.localidade}/${lastShippingResult.cepInfo.uf})`;
+    if (lastShippingResult.mudasBlocked) {
+      summaryShippingValue.textContent = lastShippingResult.seedsCost > 0 ? formatBRL(lastShippingResult.seedsCost) : "Restrito ao DF";
+      summaryShippingDetail.hidden = false;
+      summaryShippingDetail.className = "order-shipping-feedback is-warning";
+      summaryShippingDetail.innerHTML = `${details.join("<br />")}<br /><strong>Ação sugerida:</strong> para comprar mudas fora do DF/Entorno, selecione <em>Retirada no local</em> ou remova as mudas do pedido.`;
+    } else {
+      summaryShippingValue.textContent = shippingNumeric > 0 ? formatBRL(shippingNumeric) : "Grátis";
+      summaryShippingDetail.hidden = false;
+      summaryShippingDetail.className = "order-shipping-feedback";
+      summaryShippingDetail.innerHTML = `${details.join("<br />")}<br /><small>* Simulação estimada; o valor exato do frete é confirmado no WhatsApp.</small>`;
+    }
+  } else {
+    summaryShippingValue.textContent = "A calcular";
+    summaryShippingNote.textContent = "(simule pelo CEP ao lado)";
+    summaryShippingDetail.hidden = true;
+  }
+
+  const knownGrandTotal = mudasSubtotalVal + (seedsSubtotalVal || 0) + shippingNumeric;
+  summaryGrandTotal.textContent = formatBRL(knownGrandTotal);
+
+  if (seedsInCart.length > 0 && seedsSubtotalVal === null) {
+    summaryTotalFootnote.hidden = false;
+    summaryTotalFootnote.textContent = "+ valor das sementes selecionado sob consulta (confirmado no WhatsApp).";
+  } else {
+    summaryTotalFootnote.hidden = true;
+  }
+}
+
+async function runCepSimulation() {
+  const raw = orderCepInput.value;
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length !== 8) {
+    cepStatusMsg.className = "cep-status-msg is-error";
+    cepStatusMsg.textContent = "Digite um CEP completo com 8 números (ex.: 70040-010).";
+    return;
+  }
+
+  calcShippingBtn.disabled = true;
+  calcShippingBtn.textContent = "Calculando...";
+  cepStatusMsg.className = "cep-status-msg";
+  cepStatusMsg.textContent = "Consultando CEP e simulando frete...";
+
+  try {
+    const info = await lookupCepInfo(digits);
+    lastCepInfo = info;
+    orderCepInput.value = info.cep;
+
+    const autoAddrParts = [info.logradouro, info.bairro, info.localidade && info.uf ? `${info.localidade} - ${info.uf}` : info.localidade || info.uf].filter(Boolean);
+    if (autoAddrParts.length > 0) {
+      const currentVal = contactAddressInput.value.trim();
+      const cityTag = `${info.localidade} - ${info.uf}`;
+      if (!currentVal || !currentVal.includes(cityTag)) {
+        contactAddressInput.value = `${autoAddrParts.join(", ")} (CEP ${info.cep}) — Nº: `;
+      }
+    }
+
+    renderOrderSummary();
+
+    if (info.isDfOrEntorno) {
+      cepStatusMsg.className = "cep-status-msg is-success";
+      cepStatusMsg.textContent = `CEP ${info.cep} (${info.localidade}/${info.uf}) — elegível para entrega de mudas (DF/Entorno) e envio de sementes.`;
+    } else {
+      cepStatusMsg.className = "cep-status-msg";
+      cepStatusMsg.textContent = `CEP ${info.cep} (${info.localidade}/${info.uf}) — envio pelos Correios disponível para sementes. Para mudas, somente entrega no DF/Entorno ou retirada no local.`;
+    }
+  } catch (err) {
+    lastCepInfo = null;
+    lastShippingResult = null;
+    cepStatusMsg.className = "cep-status-msg is-error";
+    cepStatusMsg.textContent = err.message || "Não foi possível consultar este CEP.";
+    renderOrderSummary();
+  } finally {
+    calcShippingBtn.disabled = false;
+    calcShippingBtn.textContent = "Calcular frete";
+  }
+}
+
+if (orderCepInput) {
+  orderCepInput.addEventListener("input", () => {
+    const digits = orderCepInput.value.replace(/\D/g, "").slice(0, 8);
+    orderCepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+    if (digits.length === 8) {
+      runCepSimulation();
+    }
+  });
+}
+
+if (calcShippingBtn) {
+  calcShippingBtn.addEventListener("click", runCepSimulation);
+}
+
+mudaDeliveryRadios.forEach((radio) => {
+  radio.addEventListener("change", () => {
+    renderOrderSummary();
+  });
+});
+
+if (paymentReceiptInput) {
+  paymentReceiptInput.addEventListener("change", () => {
+    const file = paymentReceiptInput.files && paymentReceiptInput.files[0];
+    if (file) {
+      attachedReceiptFile = file;
+      const kb = Math.max(1, Math.round(file.size / 1024));
+      receiptAttachedName.textContent = `📎 ${file.name} (${kb} KB)`;
+      receiptAttachedRow.hidden = false;
+      receiptFileLabel.textContent = "Trocar arquivo do comprovante";
+    }
+  });
+}
+
+if (removeReceiptBtn) {
+  removeReceiptBtn.addEventListener("click", () => {
+    attachedReceiptFile = null;
+    paymentReceiptInput.value = "";
+    receiptAttachedRow.hidden = true;
+    receiptFileLabel.textContent = "Clique para selecionar imagem ou PDF do comprovante";
+  });
+}
+
+function setOrderConfirmation(choice) {
+  orderConfirmationState = choice;
+  const isYes = choice === "sim";
+  const isNo = choice === "nao";
+
+  confirmOrderYesBtn.classList.toggle("is-selected-yes", isYes);
+  confirmOrderYesBtn.setAttribute("aria-pressed", String(isYes));
+  confirmOrderNoBtn.classList.toggle("is-selected-no", isNo);
+  confirmOrderNoBtn.setAttribute("aria-pressed", String(isNo));
+
+  orderConfirmNotice.hidden = false;
+  if (isYes) {
+    orderConfirmNotice.className = "confirm-feedback-msg is-ok";
+    orderConfirmNotice.textContent = "Pedido confirmado! Clique abaixo para enviar no WhatsApp.";
+  } else {
+    orderConfirmNotice.className = "confirm-feedback-msg is-warn";
+    orderConfirmNotice.textContent = "Sem problemas! Ajuste as quantidades, tamanhos ou espécies na tabela ao lado e clique em \"Sim\" quando estiver tudo certo.";
+  }
+}
+
+if (confirmOrderYesBtn && confirmOrderNoBtn) {
+  confirmOrderYesBtn.addEventListener("click", () => setOrderConfirmation("sim"));
+  confirmOrderNoBtn.addEventListener("click", () => setOrderConfirmation("nao"));
+}
 
 document.getElementById("contactForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("contactName").value.trim();
-  const topic = document.getElementById("contactTopic").value;
-  const message = document.getElementById("contactMessage").value.trim();
-  const fullMsg = `Olá! Meu nome é *${name}* e vim pelo site *Planta que Cresce*.\n\n*Assunto:* ${topic}\n*Mensagem:* ${message}`;
-  openDirectWhatsapp(fullMsg);
+  const email = document.getElementById("contactEmail").value.trim();
+  const whatsapp = document.getElementById("contactWhatsapp").value.trim();
+  const cep = orderCepInput.value.trim();
+  const address = contactAddressInput.value.trim();
+
+  const mudasInCart = cart.filter((i) => i.type === "muda");
+  const seedsInCart = cart.filter((i) => i.type === "semente");
+
+  if (cart.length === 0) {
+    alert("Selecione pelo menos uma muda ou semente no catálogo antes de enviar seu pedido.");
+    document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  if (mudasInCart.length > 0 && lastShippingResult && lastShippingResult.mudasBlocked) {
+    alert("Mudas não são enviadas pelos Correios (apenas entrega no DF e Entorno ou retirada no local). Selecione 'Retirada no local' ou ajuste os itens do pedido.");
+    return;
+  }
+
+  if (orderConfirmationState !== "sim") {
+    orderConfirmNotice.hidden = false;
+    orderConfirmNotice.className = "confirm-feedback-msg is-warn";
+    orderConfirmNotice.textContent = "Por favor, confirme que seu pedido está correto clicando em \"Sim, está correto\" antes de enviar.";
+    document.getElementById("orderConfirmBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  const sections = [];
+  sections.push(`Olá! Novo pedido pelo site *Planta que Cresce*:`);
+  sections.push(
+    `*DADOS DO CLIENTE*\n• Nome: ${name}\n• E-mail: ${email}\n• WhatsApp: ${whatsapp}\n• CEP: ${cep}\n• Endereço: ${address}`
+  );
+
+  if (seedsInCart.length > 0) {
+    const seedLines = seedsInCart.map(
+      (i) => `• ${i.name} (${i.scientific}) — Qtd: ${i.qty} | Unit.: ${formatBRL(getCartItemUnitPrice(i))}`
+    );
+    sections.push(`*SEMENTES*\n${seedLines.join("\n")}`);
+  }
+
+  if (mudasInCart.length > 0) {
+    const mudaLines = mudasInCart.map((i) => {
+      const sz = getMudaSizeOption(i.sizeKey);
+      return `• ${i.name} — Tamanho: ${sz.label} | Qtd: ${i.qty} | Unit.: ${formatBRL(sz.price)} | Total: ${formatBRL(sz.price * i.qty)}`;
+    });
+    const modeLabel =
+      getSelectedMudaDeliveryMode() === "retirada"
+        ? "Retirada no local (Grátis)"
+        : "Entrega regional (DF e Entorno)";
+    sections.push(`*MUDAS* (${modeLabel})\n${mudaLines.join("\n")}`);
+  }
+
+  const mudasSubtotal = mudasInCart.reduce(
+    (s, i) => s + getMudaSizeOption(i.sizeKey).price * i.qty,
+    0
+  );
+  const shippingCost = lastShippingResult ? lastShippingResult.totalShipping : 0;
+  const totalEstimado = mudasSubtotal + shippingCost;
+
+  const shippingSummary =
+    mudasInCart.length > 0 && seedsInCart.length === 0 && getSelectedMudaDeliveryMode() === "retirada"
+      ? "Grátis (Retirada no local — DF)"
+      : lastShippingResult
+        ? `${formatBRL(shippingCost)} (${lastShippingResult.cepInfo.localidade}/${lastShippingResult.cepInfo.uf} — simulado)`
+        : "A confirmar pelo CEP";
+
+  const receiptLine = attachedReceiptFile
+    ? `• Comprovante anexado pelo cliente: ${attachedReceiptFile.name} (enviando arquivo nesta conversa)`
+    : "• Comprovante de pagamento: não anexado";
+
+  sections.push(
+    `*RESUMO*\n• Subtotal Mudas: ${formatBRL(mudasSubtotal)}\n• Frete estimado: ${shippingSummary}\n• Total estimado: ${formatBRL(totalEstimado)}${seedsInCart.length > 0 ? " (+ sementes sob consulta)" : ""}\n• Pedido conferido e confirmado: Sim\n${receiptLine}`
+  );
+
+  openDirectWhatsapp(sections.join("\n\n"));
 });
 
 document.getElementById("seoToggle").addEventListener("click", () => {
@@ -1275,7 +1664,46 @@ document.getElementById("menuToggle").addEventListener("click", () => {
 
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 
+// Destaque dinâmico no menu conforme a seção visível
+const navTargetLinks = document.querySelectorAll(".nav-primary a[data-nav-target]");
+const trackedSections = [
+  { id: "inicio", el: document.getElementById("inicio") },
+  { id: "servicos", el: document.getElementById("servicos") },
+  { id: "catalogo", el: document.getElementById("catalogo") },
+  { id: "contato", el: document.getElementById("contato") }
+].filter((s) => Boolean(s.el));
+
+function updateActiveNav() {
+  const headerEl = document.querySelector(".site-header");
+  const offset = (headerEl ? headerEl.offsetHeight : 120) + 60;
+  const scrollPos = window.scrollY + offset;
+
+  let currentSection = "inicio";
+  for (const sec of trackedSections) {
+    const top = sec.el.offsetTop;
+    const bottom = top + sec.el.offsetHeight;
+    if (scrollPos >= top && scrollPos < bottom) {
+      currentSection = sec.id;
+      break;
+    }
+  }
+
+  let activeTarget = "inicio";
+  if (currentSection === "servicos") activeTarget = "servicos";
+  else if (currentSection === "contato") activeTarget = "contato";
+  else if (currentSection === "catalogo") activeTarget = activeTab === "sementes" ? "sementes" : "mudas";
+
+  navTargetLinks.forEach((link) => {
+    link.classList.toggle("nav-active", link.dataset.navTarget === activeTarget);
+  });
+}
+
+window.addEventListener("scroll", updateActiveNav, { passive: true });
+window.addEventListener("resize", updateActiveNav, { passive: true });
+
 // Inicialização
 renderProducts();
 renderServices();
 updateBadges();
+renderOrderSummary();
+updateActiveNav();
