@@ -7,7 +7,7 @@
   <meta name="description" content="Planta que Cresce: mudas e sementes nativas do Cerrado e oferta de serviços ambientais." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -106,6 +106,7 @@
 
           <a href="#catalogo" data-nav-target="sementes" onclick="selectFilterFromNav('sementes')">Sementes</a>
           <a href="#catalogo" data-nav-target="mudas" onclick="selectFilterFromNav('mudas')">Mudas</a>
+          <a href="#organismo-vivo" data-nav-target="organismo-vivo">Organismo vivo</a>
           <a href="#contato" data-nav-target="contato">Contato</a>
         </nav>
       </div>
@@ -158,42 +159,7 @@
       </div>
     </section>
 
-    <!-- 4. Vitrine de 4 cards (alinhada aos 4 itens do menu) -->
-    <section class="section-cream category-showcase">
-      <div class="container">
-        <div class="category-cards-grid">
-          <a href="catalogo.html?tipo=mudas" class="cat-portrait-card">
-            <img src="img/card-mudas.jpg" alt="Mudas do Cerrado" />
-            <div class="cat-portrait-scrim"></div>
-            <h3>Mudas</h3>
-            <span class="pill-btn pill-frosted">Ver mudas</span>
-          </a>
-
-          <a href="catalogo.html?tipo=sementes" class="cat-portrait-card">
-            <img src="img/card-sementes.jpg" alt="Sementes do Cerrado" />
-            <div class="cat-portrait-scrim"></div>
-            <h3>Sementes</h3>
-            <span class="pill-btn pill-frosted">Ver sementes</span>
-          </a>
-
-          <a href="#servicos" class="cat-portrait-card">
-            <img src="img/card-servicos.jpg" alt="Serviços ambientais" />
-            <div class="cat-portrait-scrim"></div>
-            <h3>Serviços</h3>
-            <span class="pill-btn pill-frosted">Ver serviços</span>
-          </a>
-
-          <a href="#contato" class="cat-portrait-card">
-            <img src="img/card-contato.jpg" alt="Contato Planta que Cresce" />
-            <div class="cat-portrait-scrim"></div>
-            <h3>Contato</h3>
-            <span class="pill-btn pill-frosted">Fale conosco</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. Como funciona a compra de mudas e sementes -->
+    <!-- 3. Como funciona a compra de mudas e sementes -->
     <section class="brand-intro">
       <div class="container">
         <div class="brand-intro-inner">
@@ -280,21 +246,60 @@
       </div>
     </section>
 
-    <!-- 8. Bloco Color-Blocked Terracota (#8E4932) -->
-    <section class="terracotta-split">
-      <div class="terracotta-photo">
-        <img src="img/baru.jpg" alt="Baru — Dipteryx alata" />
-      </div>
-      <div class="terracotta-panel">
-        <span class="brush-title light">Recuperação &amp; Nascentes</span>
-        <h2>Projetos de recuperação florestal e <em>proteção de nascentes</em></h2>
-        <p>
-          Unimos o fornecimento de mudas e sementes nativas à execução de projetos ambientais completos, incluindo Projeto produtor de água, PRAD, Licenciamento ambiental e Georreferenciamento.
-        </p>
-        <div class="terracotta-actions">
-          <button class="pill-btn pill-cream-solid" onclick="requestService('Projetos de recuperação florestal e proteção de nascentes')">
-            Solicitar proposta
-          </button>
+    <!-- 8. Seção Organismo Vivo (Mapa Agroecológico + Produtos e Serviços Comercializados) -->
+    <section class="organismo-vivo-section" id="organismo-vivo">
+      <div class="container">
+        <div class="organismo-hero-split">
+          <div class="organismo-intro">
+            <span class="editorial-kicker">Sistema Agroecológico Integrado</span>
+            <h2>Organismo <em>vivo</em></h2>
+            <p class="organismo-lead">
+              Enxergamos a chácara como um verdadeiro organismo vivo, onde cada elemento se conecta em ciclo contínuo: a água da chuva abastece os tanques de peixes e a irrigação, o saneamento ecológico e o ciclo de bananeiras devolvem água limpa à natureza, os resíduos orgânicos se transformam em húmus na minhocultura e fortalecem o viveiro de mudas do Cerrado, o galinheiro caipira e o Sistema Agroflorestal (SAF).
+            </p>
+            <div class="organismo-intro-actions">
+              <button
+                type="button"
+                class="pill-btn pill-dark-solid"
+                onclick="openMediaLightbox('img/organismo-vivo/mapa-agroecologico.jpg', 'Mapa Agroecológico da Chácara — Organismo Vivo')"
+              >
+                Visualizar mapa completo
+              </button>
+              <span class="organismo-scroll-hint">Role a página para percorrer o mapa ao lado</span>
+            </div>
+          </div>
+
+          <!-- Mapa Agroecológico da Chácara (altura fixa + movimento com o scroll) -->
+          <div class="organismo-map-showcase">
+            <div class="organismo-map-frame" id="organismoMapFrame">
+              <img
+                id="organismoMapImg"
+                src="img/organismo-vivo/mapa-agroecologico.jpg"
+                alt="Mapa Agroecológico da Chácara — integração entre captação de água da chuva, tanques de peixes, fossa séptica, ciclo de bananeiras, minhocultura, viveiro do Cerrado e SAF"
+                onclick="openMediaLightbox('img/organismo-vivo/mapa-agroecologico.jpg', 'Mapa Agroecológico da Chácara — Organismo Vivo')"
+              />
+              <div class="organismo-map-fade" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="pill-btn pill-white-soft map-float-btn"
+                onclick="openMediaLightbox('img/organismo-vivo/mapa-agroecologico.jpg', 'Mapa Agroecológico da Chácara — Organismo Vivo')"
+              >
+                Visualizar mapa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Produtos e Serviços Comercializados (do documento oficial) -->
+        <div class="organismo-offerings-head">
+          <span class="editorial-kicker">Produtos &amp; Implantações</span>
+          <h3>O que comercializamos e <em>implantamos</em></h3>
+          <p class="section-desc">
+            Soluções práticas e testadas na nossa própria chácara para levar sustentabilidade, produção de alimentos e autonomia para a sua propriedade.
+          </p>
+        </div>
+
+        <div class="organismo-offerings-grid" id="organismoVivoGrid">
+          <!-- Renderizado via JS com os 7 produtos/serviços e galerias de fotos reais -->
         </div>
       </div>
     </section>
@@ -310,214 +315,64 @@
       </div>
     </section>
 
-    <!-- 10. Seção Pedido, Entrega e Contato -->
+    <!-- 10. Seção Contato -->
     <section class="section-cream contact-section" id="contato">
-      <div class="container">
-        <div class="editorial-heading-row order-section-header">
-          <div>
-            <span class="editorial-kicker">Pedido, Entrega &amp; Contato</span>
-            <h2>Confira seu <em>pedido</em> e finalize o envio</h2>
-            <p class="section-desc">
-              As mudas e sementes escolhidas no catálogo são preenchidas automaticamente abaixo. Informe seus dados, simule o frete pelo CEP e confirme o pedido.
-            </p>
-          </div>
-          <div class="order-quick-contact">
-            <span><strong>Atendimento:</strong> Seg. a sáb., 8h às 18h</span>
-            <span><strong>Mudas:</strong> Somente DF e Entorno ou retirada no local</span>
+      <div class="container contact-grid">
+        <div class="contact-info">
+          <span class="editorial-kicker">Contato</span>
+          <h2>Fale com a <em>Planta que Cresce</em></h2>
+          <p class="section-desc">
+            Solicite informações sobre mudas, sementes, serviços ambientais ou projetos da chácara. Preencha seus dados principais abaixo para iniciar o atendimento direto pelo WhatsApp.
+          </p>
+          <div class="contact-details">
+            <div class="contact-detail-row">
+              <strong>Atendimento:</strong>
+              <span>Segunda a sábado, das 8h às 18h</span>
+            </div>
+            <div class="contact-detail-row">
+              <strong>WhatsApp:</strong>
+              <span>(00) 00000-0000 *(substituir pelo seu número)*</span>
+            </div>
+            <div class="contact-detail-row">
+              <strong>Entrega de mudas:</strong>
+              <span>DF e Entorno (entrega regional) ou retirada no local</span>
+            </div>
           </div>
         </div>
 
-        <div class="order-checkout-grid">
-          <!-- Coluna Esquerda: Resumo automático do pedido (Sementes, Mudas com tamanhos, Frete e Total) -->
-          <div class="order-summary-card" id="orderSummaryCard">
-            <div class="order-card-title-row">
-              <h3>Confira seu pedido</h3>
-              <span class="order-auto-badge">Preenchimento automático</span>
-            </div>
-
-            <!-- Tabela SEMENTES -->
-            <div class="order-table-block">
-              <div class="order-table-header">
-                <h4>Sementes</h4>
-                <a href="catalogo.html?tipo=sementes" class="order-add-more-link">+ Selecionar sementes</a>
-              </div>
-              <div class="order-table-wrap">
-                <table class="order-table" aria-label="Resumo de sementes selecionadas">
-                  <thead>
-                    <tr>
-                      <th>Espécie</th>
-                      <th class="col-center">Quantidade</th>
-                      <th class="col-right">Valor Unitário</th>
-                      <th class="col-right">Valor Total</th>
-                    </tr>
-                  </thead>
-                  <tbody id="orderSeedsTbody">
-                    <!-- Preenchido automaticamente via JS -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Tabela MUDAS (com coluna de tamanho e tabela de preços) -->
-            <div class="order-table-block">
-              <div class="order-table-header">
-                <h4>Mudas</h4>
-                <a href="catalogo.html?tipo=mudas" class="order-add-more-link">+ Selecionar mudas</a>
-              </div>
-
-              <div class="muda-price-tiers" aria-label="Tabela de preços de mudas por tamanho">
-                <span><strong>Até 50 cm:</strong> R$ 8,00/un</span>
-                <span><strong>50 a 100 cm:</strong> R$ 12,00/un</span>
-                <span><strong>Acima de 100 cm:</strong> R$ 15,00/un</span>
-              </div>
-
-              <div class="order-table-wrap">
-                <table class="order-table" aria-label="Resumo de mudas selecionadas">
-                  <thead>
-                    <tr>
-                      <th>Espécie</th>
-                      <th>Tamanho</th>
-                      <th class="col-center">Quantidade</th>
-                      <th class="col-right">Valor Unitário</th>
-                      <th class="col-right">Valor Total</th>
-                    </tr>
-                  </thead>
-                  <tbody id="orderMudasTbody">
-                    <!-- Preenchido automaticamente via JS -->
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="muda-delivery-policy" role="note">
-                <strong>Aviso de entrega de mudas:</strong> De início não enviaremos mudas pelos Correios, limitando as vendas apenas ao <strong>DF e Entorno</strong>, onde for possível entrega regional ou retirada no local.
-              </div>
-            </div>
-
-            <!-- Totais & Frete -->
-            <div class="order-totals-box">
-              <div class="order-total-row">
-                <span>Subtotal Mudas</span>
-                <strong id="summaryMudasSubtotal">R$ 0,00</strong>
-              </div>
-              <div class="order-total-row">
-                <span>Subtotal Sementes</span>
-                <strong id="summarySeedsSubtotal">Nenhum item</strong>
-              </div>
-              <div class="order-total-row">
-                <span>Frete <small id="summaryShippingNote">(simule pelo CEP ao lado)</small></span>
-                <strong id="summaryShippingValue">A calcular</strong>
-              </div>
-              <div class="order-shipping-feedback" id="summaryShippingDetail" hidden></div>
-              <div class="order-total-row grand-total">
-                <span>Total estimado</span>
-                <strong id="summaryGrandTotal">R$ 0,00</strong>
-              </div>
-              <p class="order-total-footnote" id="summaryTotalFootnote" hidden></p>
-            </div>
+        <form class="contact-form" id="contactForm">
+          <label>
+            Seu nome *
+            <input type="text" id="contactName" placeholder="Digite seu nome completo" required />
+          </label>
+          <div class="form-row-two">
+            <label>
+              WhatsApp *
+              <input type="tel" id="contactWhatsapp" placeholder="(61) 99999-9999" required />
+            </label>
+            <label>
+              E-mail *
+              <input type="email" id="contactEmail" placeholder="seuemail@exemplo.com" required />
+            </label>
           </div>
-
-          <!-- Coluna Direita: Formulário de Dados, CEP/Frete, Comprovante e Confirmação Sim/Não -->
-          <form class="contact-form order-form-card" id="contactForm">
-            <h3 class="order-form-heading">Dados para envio e confirmação</h3>
-
-            <label>
-              Nome completo *
-              <input type="text" id="contactName" placeholder="Digite seu nome completo" required />
-            </label>
-
-            <div class="form-row-two">
-              <label>
-                E-mail *
-                <input type="email" id="contactEmail" placeholder="seuemail@exemplo.com" required />
-              </label>
-              <label>
-                WhatsApp *
-                <input type="tel" id="contactWhatsapp" placeholder="(61) 99999-9999" required />
-              </label>
-            </div>
-
-            <!-- Pesquisa de CEP + Simulação de frete -->
-            <div class="cep-simulator-box">
-              <label for="orderCepInput">CEP para envio e simulação de frete *</label>
-              <div class="cep-input-row">
-                <input
-                  type="text"
-                  id="orderCepInput"
-                  placeholder="00000-000"
-                  inputmode="numeric"
-                  maxlength="9"
-                  required
-                />
-                <button type="button" class="pill-btn pill-dark-outline cep-calc-btn" id="calcShippingBtn">
-                  Calcular frete
-                </button>
-              </div>
-              <p class="cep-status-msg" id="cepStatusMsg">
-                Digite seu CEP para preencher o endereço e simular o frete (Correios para sementes; entrega DF/Entorno ou retirada para mudas).
-              </p>
-            </div>
-
-            <label>
-              Endereço completo para envio *
-              <textarea
-                id="contactAddress"
-                rows="2"
-                placeholder="Rua/Quadra, número, complemento, bairro, cidade e UF"
-                required
-              ></textarea>
-            </label>
-
-            <!-- Opção de entrega / retirada para Mudas -->
-            <div class="muda-delivery-choice" id="mudaDeliveryChoice">
-              <span class="field-sub-label">Forma de recebimento para mudas (DF e Entorno)</span>
-              <div class="delivery-radio-row">
-                <label class="delivery-radio-pill">
-                  <input type="radio" name="mudaDeliveryMode" value="entrega" checked />
-                  <span>Entrega regional (DF e Entorno)</span>
-                </label>
-                <label class="delivery-radio-pill">
-                  <input type="radio" name="mudaDeliveryMode" value="retirada" />
-                  <span>Retirada no local (Grátis)</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Anexo Comprovante de Pagamento -->
-            <div class="receipt-upload-box">
-              <span class="field-sub-label">Anexo comprovante de pagamento (opcional)</span>
-              <label class="receipt-dropzone" for="paymentReceiptInput">
-                <input type="file" id="paymentReceiptInput" accept="image/*,.pdf" />
-                <span class="receipt-drop-title" id="receiptFileLabel">Clique para selecionar imagem ou PDF do comprovante</span>
-                <span class="receipt-drop-hint">JPG, PNG ou PDF</span>
-              </label>
-              <div class="receipt-attached-row" id="receiptAttachedRow" hidden>
-                <span id="receiptAttachedName"></span>
-                <button type="button" class="remove-link" id="removeReceiptBtn">Remover anexo</button>
-              </div>
-              <p class="receipt-note">
-                Ao abrir o WhatsApp, lembre-se de anexar também o arquivo do comprovante na conversa para confirmação.
-              </p>
-            </div>
-
-            <!-- Confirmação obrigatória Sim / Não -->
-            <div class="order-confirm-box" id="orderConfirmBox">
-              <span class="field-sub-label">Confirma que seu pedido está correto? *</span>
-              <div class="confirm-toggle-row" role="radiogroup" aria-label="Confirma que seu pedido está correto?">
-                <button type="button" class="confirm-choice-btn" id="confirmOrderYesBtn" data-confirm="sim" aria-pressed="false">
-                  Sim, está correto
-                </button>
-                <button type="button" class="confirm-choice-btn" id="confirmOrderNoBtn" data-confirm="nao" aria-pressed="false">
-                  Não, quero revisar
-                </button>
-              </div>
-              <p class="confirm-feedback-msg" id="orderConfirmNotice" hidden></p>
-            </div>
-
-            <button type="submit" class="pill-btn pill-dark-solid full-width" id="submitOrderBtn">
-              Finalizar e enviar pedido no WhatsApp
-            </button>
-          </form>
-        </div>
+          <label>
+            Assunto
+            <select id="contactTopic">
+              <option value="Orçamento de Mudas">Orçamento de Mudas</option>
+              <option value="Orçamento de Sementes">Orçamento de Sementes</option>
+              <option value="Serviços Ambientais">Serviços Ambientais</option>
+              <option value="Organismo Vivo / Projetos da Chácara">Organismo Vivo / Projetos da Chácara</option>
+              <option value="Outro assunto">Outro assunto</option>
+            </select>
+          </label>
+          <label>
+            Mensagem *
+            <textarea id="contactMessage" rows="4" placeholder="Conte quais espécies, quantidades ou serviço você precisa..." required></textarea>
+          </label>
+          <button type="submit" class="pill-btn pill-dark-solid full-width">
+            Entrar em contato no WhatsApp
+          </button>
+        </form>
       </div>
     </section>
 
@@ -539,6 +394,41 @@
         </div>
       </div>
     </section>
+
+    <!-- 12. Vitrine de 4 cards (última seção, acima do rodapé) -->
+    <section class="section-cream category-showcase">
+      <div class="container">
+        <div class="category-cards-grid">
+          <a href="catalogo.html?tipo=mudas" class="cat-portrait-card">
+            <img src="img/card-mudas.jpg" alt="Mudas do Cerrado" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Mudas</h3>
+            <span class="pill-btn pill-frosted">Ver mudas</span>
+          </a>
+
+          <a href="catalogo.html?tipo=sementes" class="cat-portrait-card">
+            <img src="img/card-sementes.jpg" alt="Sementes do Cerrado" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Sementes</h3>
+            <span class="pill-btn pill-frosted">Ver sementes</span>
+          </a>
+
+          <a href="#servicos" class="cat-portrait-card">
+            <img src="img/card-servicos.jpg" alt="Serviços ambientais" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Serviços</h3>
+            <span class="pill-btn pill-frosted">Ver serviços</span>
+          </a>
+
+          <a href="#contato" class="cat-portrait-card">
+            <img src="img/card-contato.jpg" alt="Contato Planta que Cresce" />
+            <div class="cat-portrait-scrim"></div>
+            <h3>Contato</h3>
+            <span class="pill-btn pill-frosted">Fale conosco</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- 12. Rodapé Verde Oliva (#5F6B43) + Faixa Inferior Branca -->
@@ -551,9 +441,11 @@
 
       <div class="footer-col">
         <h4>Menu</h4>
-        <a href="#catalogo" onclick="selectFilterFromNav('mudas')">Mudas</a>
-        <a href="#catalogo" onclick="selectFilterFromNav('sementes')">Sementes</a>
+        <a href="#inicio">Início</a>
         <a href="#servicos">Serviços</a>
+        <a href="#catalogo" onclick="selectFilterFromNav('sementes')">Sementes</a>
+        <a href="#catalogo" onclick="selectFilterFromNav('mudas')">Mudas</a>
+        <a href="#organismo-vivo">Organismo vivo</a>
         <a href="#contato">Contato</a>
       </div>
 
@@ -600,7 +492,7 @@
         <span>Total selecionado</span>
         <strong id="cartTotalQty">0 itens</strong>
       </div>
-      <a href="#contato" class="pill-btn pill-dark-solid full-width" id="drawerReviewOrderBtn">
+      <a href="pedido.html" class="pill-btn pill-dark-solid full-width" id="drawerReviewOrderBtn">
         Conferir pedido e calcular frete
       </a>
       <button class="pill-btn pill-dark-outline full-width drawer-secondary-btn" id="checkoutWhatsappBtn">
@@ -609,6 +501,17 @@
       <p class="drawer-hint">Mudas: entrega apenas no DF e Entorno ou retirada no local.</p>
     </div>
   </aside>
+
+  <!-- Lightbox de ampliação de fotos e do Mapa Agroecológico -->
+  <div class="media-lightbox-overlay" id="mediaLightboxOverlay" hidden>
+    <div class="media-lightbox-card" role="dialog" aria-modal="true" aria-labelledby="mediaLightboxCaption">
+      <button type="button" class="media-lightbox-close" id="mediaLightboxClose" aria-label="Fechar ampliação">&times;</button>
+      <div class="media-lightbox-stage">
+        <img id="mediaLightboxImg" src="" alt="" />
+      </div>
+      <p class="media-lightbox-caption" id="mediaLightboxCaption"></p>
+    </div>
+  </div>
 
   <script src="js/catalogo-data.js"></script>
   <script src="js/script.js"></script>

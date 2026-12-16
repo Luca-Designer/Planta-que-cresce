@@ -12,8 +12,8 @@
   --forest-soft: #4e6156;
   --border: #dfd9cc;
   --white: #ffffff;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", "Victor Serif", Georgia, serif;
+  --font-sans: "Figtree", "Proxima Nova", system-ui, -apple-system, sans-serif;
   --font-brush: "Caveat", cursive;
   --transition: 0.25s ease;
 }
@@ -30,9 +30,11 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
   background: var(--porcelain);
   color: var(--forest);
-  line-height: 1.6;
+  line-height: 1.375;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -40,13 +42,13 @@ body {
 h1, h2, h3 {
   font-family: var(--font-serif);
   font-weight: 600;
-  line-height: 1.12;
+  line-height: 1.244;
   color: var(--forest);
 }
 
 h1 em, h2 em, h3 em {
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 img {
@@ -583,7 +585,8 @@ button {
   gap: 1.4rem;
   flex-wrap: wrap;
   font-family: var(--font-serif);
-  font-size: 1.08rem;
+  font-size: 1rem;
+  line-height: 1.375;
   color: var(--white);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
@@ -716,8 +719,9 @@ button {
 
 .hero-overlay-content h1 {
   color: var(--white);
-  font-size: clamp(2.8rem, 5.5vw, 4.6rem);
-  font-weight: 500;
+  font-size: clamp(2.8125rem, 5.5vw, 4.6875rem);
+  line-height: 1;
+  font-weight: 600;
   margin-bottom: 1.4rem;
   max-width: 680px;
 }
@@ -771,7 +775,8 @@ button {
 }
 
 .editorial-heading-row h2 {
-  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  font-size: clamp(2.0625rem, 3.6vw, 2.8125rem);
+  line-height: 1.244;
 }
 
 .section-desc {
@@ -903,14 +908,16 @@ button {
 
 .plnts-card-title {
   font-family: var(--font-sans);
-  font-size: 0.98rem;
+  font-size: 1.125rem;
+  line-height: 1.375;
   font-weight: 700;
   color: var(--forest);
   margin-bottom: 0.1rem;
 }
 
 .plnts-card-sci {
-  font-size: 0.82rem;
+  font-size: 0.9375rem;
+  line-height: 1.375;
   color: var(--forest-soft);
   font-style: italic;
   margin-bottom: 0.65rem;
@@ -3469,5 +3476,496 @@ button {
   .order-summary-card,
   .contact-form {
     padding: 1.15rem;
+  }
+}
+
+
+/* ==================== SEÇÃO ORGANISMO VIVO ==================== */
+.organismo-vivo-section {
+  background: linear-gradient(180deg, #efe8da 0%, #f5f0e5 55%, var(--porcelain) 100%);
+  padding: 4.5rem 0;
+  border-top: 1px solid rgba(20, 62, 41, 0.08);
+  border-bottom: 1px solid rgba(20, 62, 41, 0.08);
+}
+
+.organismo-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 3rem;
+  align-items: start;
+  margin-bottom: 3.8rem;
+}
+
+.organismo-intro {
+  min-width: 0;
+  text-align: left;
+  padding-top: 0.15rem;
+}
+
+.organismo-intro h2 {
+  font-size: clamp(2.3rem, 4.2vw, 3.4rem);
+  margin-bottom: 0.9rem;
+}
+
+.organismo-lead {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #364a3f;
+  margin-bottom: 1.65rem;
+}
+
+.organismo-intro-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.organismo-scroll-hint {
+  font-size: 0.8rem;
+  color: var(--forest-soft);
+}
+
+/* Mapa Agroecológico da Chácara (altura fixa + recorte com movimento no scroll) */
+.organismo-map-showcase {
+  min-width: 0;
+  width: 100%;
+  background: var(--white);
+  border: 1px solid #dfd7c7;
+  padding: 0.75rem;
+  box-shadow: 0 14px 36px rgba(20, 62, 41, 0.08);
+}
+
+.organismo-map-frame {
+  position: relative;
+  height: 540px;
+  background: #f6f1e5;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.organismo-map-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.organismo-map-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background: linear-gradient(to top, rgba(20, 46, 31, 0.48) 0%, rgba(20, 46, 31, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.map-float-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  padding: 0.52rem 1.2rem;
+  font-size: 0.84rem;
+  box-shadow: 0 6px 20px rgba(10, 30, 19, 0.22);
+}
+
+.map-float-btn:hover {
+  background: var(--forest);
+  color: var(--white);
+}
+
+/* Cabeçalho da grade de produtos e serviços comercializados */
+.organismo-offerings-head {
+  margin-bottom: 2rem;
+  max-width: 720px;
+}
+
+.organismo-offerings-head h3 {
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+  margin-bottom: 0.35rem;
+}
+
+/* Grade simétrica: 1 destaque largo no topo + 6 cards em 2x3 */
+.organismo-offerings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.organismo-card {
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid #e2dcd0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(20, 62, 41, 0.04);
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.organismo-card:hover {
+  box-shadow: 0 12px 30px rgba(20, 62, 41, 0.09);
+  transform: translateY(-2px);
+}
+
+.organismo-card.is-featured-wide {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  align-items: stretch;
+}
+
+/* Galeria de fotos dentro do card */
+.organismo-gallery {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #ebe5d8;
+}
+
+.organismo-gallery-stage {
+  position: relative;
+  aspect-ratio: 16 / 10.5;
+  width: 100%;
+  overflow: hidden;
+  background: #e3dccd;
+  cursor: zoom-in;
+}
+
+.organismo-card.is-featured-wide .organismo-gallery-stage {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 320px;
+}
+
+.organismo-gallery-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.organismo-gallery-stage:hover img {
+  transform: scale(1.03);
+}
+
+.organismo-photo-count {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(16, 42, 29, 0.72);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.organismo-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--forest);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  z-index: 2;
+  transition: background var(--transition), color var(--transition);
+}
+
+.organismo-nav-btn:hover {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.organismo-nav-btn.prev {
+  left: 10px;
+}
+
+.organismo-nav-btn.next {
+  right: 10px;
+}
+
+.organismo-thumbs {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+  background: #f5f1e8;
+  border-top: 1px solid #e6e0d4;
+  overflow-x: auto;
+}
+
+.organismo-thumb-btn {
+  width: 56px;
+  height: 42px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  opacity: 0.72;
+  transition: opacity var(--transition), border-color var(--transition);
+}
+
+.organismo-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.organismo-thumb-btn:hover,
+.organismo-thumb-btn.active {
+  opacity: 1;
+  border-color: var(--forest);
+}
+
+/* Conteúdo textual do card */
+.organismo-card-body {
+  padding: 1.5rem 1.55rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.organismo-card-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--burnt);
+}
+
+.organismo-card-body h4 {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--forest);
+}
+
+.organismo-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.organismo-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.24rem 0.68rem;
+  border-radius: 9999px;
+  background: #eaf0e7;
+  color: var(--forest);
+}
+
+.organismo-badge.price {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.organismo-badge.region {
+  background: #faeee7;
+  color: var(--terracotta);
+}
+
+.organismo-desc {
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--forest-soft);
+}
+
+.organismo-details {
+  background: var(--porcelain);
+  border: 1px solid #e6e0d4;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.84rem;
+  color: #31453a;
+}
+
+.organismo-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--forest);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.organismo-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.organismo-details summary::after {
+  content: "+";
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--burnt);
+}
+
+.organismo-details[open] summary::after {
+  content: "−";
+}
+
+.organismo-details-content {
+  margin-top: 0.75rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.organismo-details-content h5 {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--burnt);
+  margin-bottom: 0.35rem;
+}
+
+.organismo-details-content ul {
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+.organismo-card-footer {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Lightbox de ampliação */
+.media-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 30, 20, 0.82);
+  backdrop-filter: blur(4px);
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.media-lightbox-overlay[hidden] {
+  display: none;
+}
+
+.media-lightbox-card {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: 92vh;
+  background: var(--porcelain);
+  border: 1px solid var(--border);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.35);
+}
+
+.media-lightbox-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--forest);
+  font-size: 1.55rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.media-lightbox-close:hover {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.media-lightbox-stage {
+  overflow: auto;
+  max-height: calc(92vh - 75px);
+  display: grid;
+  place-items: center;
+  background: #ece6d9;
+}
+
+.media-lightbox-stage img {
+  max-width: 100%;
+  max-height: calc(92vh - 82px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.media-lightbox-caption {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--forest);
+  text-align: center;
+  padding: 0 0.5rem;
+}
+
+@media (max-width: 960px) {
+  .organismo-hero-split {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+    margin-bottom: 2.8rem;
+  }
+
+  .organismo-card.is-featured-wide {
+    grid-template-columns: 1fr;
+  }
+
+  .organismo-card.is-featured-wide .organismo-gallery-stage {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .organismo-offerings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .organismo-vivo-section {
+    padding: 3.2rem 0;
+  }
+
+  .organismo-map-showcase {
+    padding: 0.55rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .organismo-map-frame {
+    height: 390px;
+  }
+
+  .organismo-card-body {
+    padding: 1.2rem 1.15rem 1.35rem;
   }
 }

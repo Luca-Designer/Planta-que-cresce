@@ -1236,406 +1236,16 @@ document.getElementById("checkoutWhatsappBtn").addEventListener("click", () => {
   openDirectWhatsapp(msg);
 });
 
-// ==================== PEDIDO AUTOMÁTICO, FRETE POR CEP E CONFIRMAÇÃO ====================
-const orderSeedsTbody = document.getElementById("orderSeedsTbody");
-const orderMudasTbody = document.getElementById("orderMudasTbody");
-const summaryMudasSubtotal = document.getElementById("summaryMudasSubtotal");
-const summarySeedsSubtotal = document.getElementById("summarySeedsSubtotal");
-const summaryShippingValue = document.getElementById("summaryShippingValue");
-const summaryShippingNote = document.getElementById("summaryShippingNote");
-const summaryShippingDetail = document.getElementById("summaryShippingDetail");
-const summaryGrandTotal = document.getElementById("summaryGrandTotal");
-const summaryTotalFootnote = document.getElementById("summaryTotalFootnote");
-
-const orderCepInput = document.getElementById("orderCepInput");
-const calcShippingBtn = document.getElementById("calcShippingBtn");
-const cepStatusMsg = document.getElementById("cepStatusMsg");
-const contactAddressInput = document.getElementById("contactAddress");
-const mudaDeliveryRadios = document.querySelectorAll('input[name="mudaDeliveryMode"]');
-
-const paymentReceiptInput = document.getElementById("paymentReceiptInput");
-const receiptFileLabel = document.getElementById("receiptFileLabel");
-const receiptAttachedRow = document.getElementById("receiptAttachedRow");
-const receiptAttachedName = document.getElementById("receiptAttachedName");
-const removeReceiptBtn = document.getElementById("removeReceiptBtn");
-
-const confirmOrderYesBtn = document.getElementById("confirmOrderYesBtn");
-const confirmOrderNoBtn = document.getElementById("confirmOrderNoBtn");
-const orderConfirmNotice = document.getElementById("orderConfirmNotice");
-
-let lastCepInfo = null;
-let lastShippingResult = null;
-let orderConfirmationState = null; // "sim" | "nao" | null
-let attachedReceiptFile = null;
-
-function getSelectedMudaDeliveryMode() {
-  const checked = document.querySelector('input[name="mudaDeliveryMode"]:checked');
-  return checked ? checked.value : "entrega";
-}
-
-function recomputeShippingFromCachedCep() {
-  const mudasInCart = cart.filter((i) => i.type === "muda");
-  const seedsInCart = cart.filter((i) => i.type === "semente");
-  if (!lastCepInfo) {
-    lastShippingResult = null;
-    return;
-  }
-  lastShippingResult = calculateSimulatedShipping(lastCepInfo, {
-    hasMudas: mudasInCart.length > 0,
-    hasSementes: seedsInCart.length > 0,
-    mudaDeliveryMode: getSelectedMudaDeliveryMode()
-  });
-}
-
-function renderOrderSummary() {
-  if (!orderSeedsTbody || !orderMudasTbody) return;
-
-  const seedsInCart = cart.filter((i) => i.type === "semente");
-  const mudasInCart = cart.filter((i) => i.type === "muda");
-
-  // Tabela SEMENTES
-  if (seedsInCart.length === 0) {
-    orderSeedsTbody.innerHTML = `
-      <tr>
-        <td colspan="4" class="order-table-empty">
-          Nenhuma semente selecionada ainda. Selecione no catálogo para preencher automaticamente.
-        </td>
-      </tr>
-    `;
-  } else {
-    orderSeedsTbody.innerHTML = seedsInCart
-      .map((item) => {
-        const unit = getCartItemUnitPrice(item);
-        const rowTotal = unit !== null ? formatBRL(unit * item.qty) : "Sob consulta";
-        return `
-          <tr>
-            <td class="order-species-cell" data-label="Espécie">
-              <strong>${escapeHtml(item.name)}</strong>
-              <small>${escapeHtml(item.scientific)}</small>
-            </td>
-            <td class="col-center" data-label="Quantidade">
-              <div class="order-qty-control">
-                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
-                <span class="order-qty-val">${item.qty}</span>
-                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', 1)" aria-label="Aumentar quantidade">+</button>
-                <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
-              </div>
-            </td>
-            <td class="col-right" data-label="Valor Unitário">${formatBRL(unit)}</td>
-            <td class="col-right" data-label="Valor Total"><strong>${rowTotal}</strong></td>
-          </tr>
-        `;
-      })
-      .join("");
-  }
-
-  // Tabela MUDAS (com tamanho e preços R$ 8 / R$ 12 / R$ 15)
-  if (mudasInCart.length === 0) {
-    orderMudasTbody.innerHTML = `
-      <tr>
-        <td colspan="5" class="order-table-empty">
-          Nenhuma muda selecionada ainda. Selecione no catálogo para preencher automaticamente.
-        </td>
-      </tr>
-    `;
-  } else {
-    orderMudasTbody.innerHTML = mudasInCart
-      .map((item) => {
-        const sizeOpt = getMudaSizeOption(item.sizeKey);
-        const unitPrice = sizeOpt.price;
-        const rowTotal = unitPrice * item.qty;
-        return `
-          <tr>
-            <td class="order-species-cell" data-label="Espécie">
-              <strong>${escapeHtml(item.name)}</strong>
-              <small>${escapeHtml(item.scientific)}</small>
-            </td>
-            <td data-label="Tamanho">
-              <select class="order-size-select" aria-label="Tamanho da muda de ${escapeHtml(item.name)}" onchange="changeMudaSize('${item.cartKey}', this.value)">
-                ${MUDA_SIZES.map(
-                  (sz) =>
-                    `<option value="${sz.key}" ${item.sizeKey === sz.key ? "selected" : ""}>${sz.label} (${formatBRL(sz.price)})</option>`
-                ).join("")}
-              </select>
-            </td>
-            <td class="col-center" data-label="Quantidade">
-              <div class="order-qty-control">
-                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
-                <span class="order-qty-val">${item.qty}</span>
-                <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', 1)" aria-label="Aumentar quantidade">+</button>
-                <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
-              </div>
-            </td>
-            <td class="col-right" data-label="Valor Unitário">${formatBRL(unitPrice)}</td>
-            <td class="col-right" data-label="Valor Total"><strong>${formatBRL(rowTotal)}</strong></td>
-          </tr>
-        `;
-      })
-      .join("");
-  }
-
-  // Subtotais e Frete
-  const mudasSubtotalVal = mudasInCart.reduce(
-    (sum, item) => sum + getMudaSizeOption(item.sizeKey).price * item.qty,
-    0
-  );
-  const seedsSubtotalVal =
-    typeof SEED_UNIT_PRICE === "number"
-      ? seedsInCart.reduce((sum, item) => sum + SEED_UNIT_PRICE * item.qty, 0)
-      : null;
-
-  summaryMudasSubtotal.textContent = mudasInCart.length > 0 ? formatBRL(mudasSubtotalVal) : "R$ 0,00";
-  if (seedsInCart.length === 0) {
-    summarySeedsSubtotal.textContent = "Nenhum item";
-  } else if (seedsSubtotalVal !== null) {
-    summarySeedsSubtotal.textContent = formatBRL(seedsSubtotalVal);
-  } else {
-    const totalSeedsQty = seedsInCart.reduce((s, i) => s + i.qty, 0);
-    summarySeedsSubtotal.textContent = `Sob consulta (${totalSeedsQty} ${totalSeedsQty === 1 ? "item" : "itens"})`;
-  }
-
-  recomputeShippingFromCachedCep();
-
-  let shippingNumeric = 0;
-  if (mudasInCart.length === 0 && seedsInCart.length === 0) {
-    summaryShippingValue.textContent = "A calcular";
-    summaryShippingNote.textContent = "(adicione itens e informe o CEP)";
-    summaryShippingDetail.hidden = true;
-  } else if (mudasInCart.length > 0 && seedsInCart.length === 0 && getSelectedMudaDeliveryMode() === "retirada") {
-    summaryShippingValue.textContent = "Grátis";
-    summaryShippingNote.textContent = "(Retirada no local — DF)";
-    summaryShippingDetail.hidden = false;
-    summaryShippingDetail.className = "order-shipping-feedback";
-    summaryShippingDetail.textContent = "Retirada no local selecionada para suas mudas: frete R$ 0,00.";
-  } else if (lastShippingResult) {
-    shippingNumeric = lastShippingResult.totalShipping;
-    const details = [];
-    if (lastShippingResult.seedsLabel) details.push(lastShippingResult.seedsLabel);
-    if (lastShippingResult.mudasLabel) details.push(lastShippingResult.mudasLabel);
-
-    summaryShippingNote.textContent = `(CEP ${lastShippingResult.cepInfo.cep} — ${lastShippingResult.cepInfo.localidade}/${lastShippingResult.cepInfo.uf})`;
-    if (lastShippingResult.mudasBlocked) {
-      summaryShippingValue.textContent = lastShippingResult.seedsCost > 0 ? formatBRL(lastShippingResult.seedsCost) : "Restrito ao DF";
-      summaryShippingDetail.hidden = false;
-      summaryShippingDetail.className = "order-shipping-feedback is-warning";
-      summaryShippingDetail.innerHTML = `${details.join("<br />")}<br /><strong>Ação sugerida:</strong> para comprar mudas fora do DF/Entorno, selecione <em>Retirada no local</em> ou remova as mudas do pedido.`;
-    } else {
-      summaryShippingValue.textContent = shippingNumeric > 0 ? formatBRL(shippingNumeric) : "Grátis";
-      summaryShippingDetail.hidden = false;
-      summaryShippingDetail.className = "order-shipping-feedback";
-      summaryShippingDetail.innerHTML = `${details.join("<br />")}<br /><small>* Simulação estimada; o valor exato do frete é confirmado no WhatsApp.</small>`;
-    }
-  } else {
-    summaryShippingValue.textContent = "A calcular";
-    summaryShippingNote.textContent = "(simule pelo CEP ao lado)";
-    summaryShippingDetail.hidden = true;
-  }
-
-  const knownGrandTotal = mudasSubtotalVal + (seedsSubtotalVal || 0) + shippingNumeric;
-  summaryGrandTotal.textContent = formatBRL(knownGrandTotal);
-
-  if (seedsInCart.length > 0 && seedsSubtotalVal === null) {
-    summaryTotalFootnote.hidden = false;
-    summaryTotalFootnote.textContent = "+ valor das sementes selecionado sob consulta (confirmado no WhatsApp).";
-  } else {
-    summaryTotalFootnote.hidden = true;
-  }
-}
-
-async function runCepSimulation() {
-  const raw = orderCepInput.value;
-  const digits = raw.replace(/\D/g, "");
-  if (digits.length !== 8) {
-    cepStatusMsg.className = "cep-status-msg is-error";
-    cepStatusMsg.textContent = "Digite um CEP completo com 8 números (ex.: 70040-010).";
-    return;
-  }
-
-  calcShippingBtn.disabled = true;
-  calcShippingBtn.textContent = "Calculando...";
-  cepStatusMsg.className = "cep-status-msg";
-  cepStatusMsg.textContent = "Consultando CEP e simulando frete...";
-
-  try {
-    const info = await lookupCepInfo(digits);
-    lastCepInfo = info;
-    orderCepInput.value = info.cep;
-
-    const autoAddrParts = [info.logradouro, info.bairro, info.localidade && info.uf ? `${info.localidade} - ${info.uf}` : info.localidade || info.uf].filter(Boolean);
-    if (autoAddrParts.length > 0) {
-      const currentVal = contactAddressInput.value.trim();
-      const cityTag = `${info.localidade} - ${info.uf}`;
-      if (!currentVal || !currentVal.includes(cityTag)) {
-        contactAddressInput.value = `${autoAddrParts.join(", ")} (CEP ${info.cep}) — Nº: `;
-      }
-    }
-
-    renderOrderSummary();
-
-    if (info.isDfOrEntorno) {
-      cepStatusMsg.className = "cep-status-msg is-success";
-      cepStatusMsg.textContent = `CEP ${info.cep} (${info.localidade}/${info.uf}) — elegível para entrega de mudas (DF/Entorno) e envio de sementes.`;
-    } else {
-      cepStatusMsg.className = "cep-status-msg";
-      cepStatusMsg.textContent = `CEP ${info.cep} (${info.localidade}/${info.uf}) — envio pelos Correios disponível para sementes. Para mudas, somente entrega no DF/Entorno ou retirada no local.`;
-    }
-  } catch (err) {
-    lastCepInfo = null;
-    lastShippingResult = null;
-    cepStatusMsg.className = "cep-status-msg is-error";
-    cepStatusMsg.textContent = err.message || "Não foi possível consultar este CEP.";
-    renderOrderSummary();
-  } finally {
-    calcShippingBtn.disabled = false;
-    calcShippingBtn.textContent = "Calcular frete";
-  }
-}
-
-if (orderCepInput) {
-  orderCepInput.addEventListener("input", () => {
-    const digits = orderCepInput.value.replace(/\D/g, "").slice(0, 8);
-    orderCepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
-    if (digits.length === 8) {
-      runCepSimulation();
-    }
-  });
-}
-
-if (calcShippingBtn) {
-  calcShippingBtn.addEventListener("click", runCepSimulation);
-}
-
-mudaDeliveryRadios.forEach((radio) => {
-  radio.addEventListener("change", () => {
-    renderOrderSummary();
-  });
-});
-
-if (paymentReceiptInput) {
-  paymentReceiptInput.addEventListener("change", () => {
-    const file = paymentReceiptInput.files && paymentReceiptInput.files[0];
-    if (file) {
-      attachedReceiptFile = file;
-      const kb = Math.max(1, Math.round(file.size / 1024));
-      receiptAttachedName.textContent = `📎 ${file.name} (${kb} KB)`;
-      receiptAttachedRow.hidden = false;
-      receiptFileLabel.textContent = "Trocar arquivo do comprovante";
-    }
-  });
-}
-
-if (removeReceiptBtn) {
-  removeReceiptBtn.addEventListener("click", () => {
-    attachedReceiptFile = null;
-    paymentReceiptInput.value = "";
-    receiptAttachedRow.hidden = true;
-    receiptFileLabel.textContent = "Clique para selecionar imagem ou PDF do comprovante";
-  });
-}
-
-function setOrderConfirmation(choice) {
-  orderConfirmationState = choice;
-  const isYes = choice === "sim";
-  const isNo = choice === "nao";
-
-  confirmOrderYesBtn.classList.toggle("is-selected-yes", isYes);
-  confirmOrderYesBtn.setAttribute("aria-pressed", String(isYes));
-  confirmOrderNoBtn.classList.toggle("is-selected-no", isNo);
-  confirmOrderNoBtn.setAttribute("aria-pressed", String(isNo));
-
-  orderConfirmNotice.hidden = false;
-  if (isYes) {
-    orderConfirmNotice.className = "confirm-feedback-msg is-ok";
-    orderConfirmNotice.textContent = "Pedido confirmado! Clique abaixo para enviar no WhatsApp.";
-  } else {
-    orderConfirmNotice.className = "confirm-feedback-msg is-warn";
-    orderConfirmNotice.textContent = "Sem problemas! Ajuste as quantidades, tamanhos ou espécies na tabela ao lado e clique em \"Sim\" quando estiver tudo certo.";
-  }
-}
-
-if (confirmOrderYesBtn && confirmOrderNoBtn) {
-  confirmOrderYesBtn.addEventListener("click", () => setOrderConfirmation("sim"));
-  confirmOrderNoBtn.addEventListener("click", () => setOrderConfirmation("nao"));
-}
-
+// Formulário clássico de Contato na Home (#contato)
 document.getElementById("contactForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = document.getElementById("contactName").value.trim();
-  const email = document.getElementById("contactEmail").value.trim();
   const whatsapp = document.getElementById("contactWhatsapp").value.trim();
-  const cep = orderCepInput.value.trim();
-  const address = contactAddressInput.value.trim();
-
-  const mudasInCart = cart.filter((i) => i.type === "muda");
-  const seedsInCart = cart.filter((i) => i.type === "semente");
-
-  if (cart.length === 0) {
-    alert("Selecione pelo menos uma muda ou semente no catálogo antes de enviar seu pedido.");
-    document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-    return;
-  }
-
-  if (mudasInCart.length > 0 && lastShippingResult && lastShippingResult.mudasBlocked) {
-    alert("Mudas não são enviadas pelos Correios (apenas entrega no DF e Entorno ou retirada no local). Selecione 'Retirada no local' ou ajuste os itens do pedido.");
-    return;
-  }
-
-  if (orderConfirmationState !== "sim") {
-    orderConfirmNotice.hidden = false;
-    orderConfirmNotice.className = "confirm-feedback-msg is-warn";
-    orderConfirmNotice.textContent = "Por favor, confirme que seu pedido está correto clicando em \"Sim, está correto\" antes de enviar.";
-    document.getElementById("orderConfirmBox").scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
-
-  const sections = [];
-  sections.push(`Olá! Novo pedido pelo site *Planta que Cresce*:`);
-  sections.push(
-    `*DADOS DO CLIENTE*\n• Nome: ${name}\n• E-mail: ${email}\n• WhatsApp: ${whatsapp}\n• CEP: ${cep}\n• Endereço: ${address}`
-  );
-
-  if (seedsInCart.length > 0) {
-    const seedLines = seedsInCart.map(
-      (i) => `• ${i.name} (${i.scientific}) — Qtd: ${i.qty} | Unit.: ${formatBRL(getCartItemUnitPrice(i))}`
-    );
-    sections.push(`*SEMENTES*\n${seedLines.join("\n")}`);
-  }
-
-  if (mudasInCart.length > 0) {
-    const mudaLines = mudasInCart.map((i) => {
-      const sz = getMudaSizeOption(i.sizeKey);
-      return `• ${i.name} — Tamanho: ${sz.label} | Qtd: ${i.qty} | Unit.: ${formatBRL(sz.price)} | Total: ${formatBRL(sz.price * i.qty)}`;
-    });
-    const modeLabel =
-      getSelectedMudaDeliveryMode() === "retirada"
-        ? "Retirada no local (Grátis)"
-        : "Entrega regional (DF e Entorno)";
-    sections.push(`*MUDAS* (${modeLabel})\n${mudaLines.join("\n")}`);
-  }
-
-  const mudasSubtotal = mudasInCart.reduce(
-    (s, i) => s + getMudaSizeOption(i.sizeKey).price * i.qty,
-    0
-  );
-  const shippingCost = lastShippingResult ? lastShippingResult.totalShipping : 0;
-  const totalEstimado = mudasSubtotal + shippingCost;
-
-  const shippingSummary =
-    mudasInCart.length > 0 && seedsInCart.length === 0 && getSelectedMudaDeliveryMode() === "retirada"
-      ? "Grátis (Retirada no local — DF)"
-      : lastShippingResult
-        ? `${formatBRL(shippingCost)} (${lastShippingResult.cepInfo.localidade}/${lastShippingResult.cepInfo.uf} — simulado)`
-        : "A confirmar pelo CEP";
-
-  const receiptLine = attachedReceiptFile
-    ? `• Comprovante anexado pelo cliente: ${attachedReceiptFile.name} (enviando arquivo nesta conversa)`
-    : "• Comprovante de pagamento: não anexado";
-
-  sections.push(
-    `*RESUMO*\n• Subtotal Mudas: ${formatBRL(mudasSubtotal)}\n• Frete estimado: ${shippingSummary}\n• Total estimado: ${formatBRL(totalEstimado)}${seedsInCart.length > 0 ? " (+ sementes sob consulta)" : ""}\n• Pedido conferido e confirmado: Sim\n${receiptLine}`
-  );
-
-  openDirectWhatsapp(sections.join("\n\n"));
+  const email = document.getElementById("contactEmail").value.trim();
+  const topic = document.getElementById("contactTopic").value;
+  const message = document.getElementById("contactMessage").value.trim();
+  const fullMsg = `Olá! Meu nome é *${name}* e vim pelo site *Planta que Cresce*.\n\n*WhatsApp:* ${whatsapp}\n*E-mail:* ${email}\n*Assunto:* ${topic}\n*Mensagem:* ${message}`;
+  openDirectWhatsapp(fullMsg);
 });
 
 document.getElementById("seoToggle").addEventListener("click", () => {
@@ -1670,6 +1280,7 @@ const trackedSections = [
   { id: "inicio", el: document.getElementById("inicio") },
   { id: "servicos", el: document.getElementById("servicos") },
   { id: "catalogo", el: document.getElementById("catalogo") },
+  { id: "organismo-vivo", el: document.getElementById("organismo-vivo") },
   { id: "contato", el: document.getElementById("contato") }
 ].filter((s) => Boolean(s.el));
 
@@ -1690,6 +1301,7 @@ function updateActiveNav() {
 
   let activeTarget = "inicio";
   if (currentSection === "servicos") activeTarget = "servicos";
+  else if (currentSection === "organismo-vivo") activeTarget = "organismo-vivo";
   else if (currentSection === "contato") activeTarget = "contato";
   else if (currentSection === "catalogo") activeTarget = activeTab === "sementes" ? "sementes" : "mudas";
 
@@ -1701,9 +1313,359 @@ function updateActiveNav() {
 window.addEventListener("scroll", updateActiveNav, { passive: true });
 window.addEventListener("resize", updateActiveNav, { passive: true });
 
+// ==================== SEÇÃO ORGANISMO VIVO (PRODUTOS & SERVIÇOS DO DOCX) ====================
+const organismoVivoOfferings = [
+  {
+    id: "minhocas",
+    featuredWide: true,
+    kicker: "Resíduos orgânicos e adubo próprio",
+    title: "Minhocas Vermelhas da Califórnia",
+    badges: [
+      { text: "R$ 200,00 / mil unidades + frete", variant: "price" },
+      { text: "Enviamos para todo o país", variant: "default" }
+    ],
+    desc: "A minhoca vermelha da Califórnia (Eisenia fetida ou Eisenia andrei) transforma resíduos orgânicos em adubo natural (vermicompostagem) de forma rápida e eficiente. Diferente da minhoca comum de jardim — que cava túneis profundos e come terra —, a californiana vive na superfície e se alimenta diretamente de restos vegetais em decomposição.",
+    detailsTitle: "Ver principais funções, usos e vantagens",
+    detailsGroups: [
+      {
+        heading: "Principais funções e usos",
+        bullets: [
+          "<strong>Produção de húmus:</strong> ao digerir cascas de frutas, legumes, borra de café e esterco, produz húmus de minhoca rico em nutrientes e microrganismos benéficos para hortas, pomares, mudas e vasos.",
+          "<strong>Produção de biofertilizante líquido:</strong> o excesso de umidade no minhocário gera o biofertilizante (chorume), usado diluído em água para regar e nutrir plantas.",
+          "<strong>Redução de lixo doméstico ou rural:</strong> consome diariamente o equivalente ao seu próprio peso em matéria orgânica, acelerando a decomposição sem gerar mau cheiro com manejo equilibrado.",
+          "<strong>Alimentação animal:</strong> rica em proteínas e fácil de criar em cativeiro, utilizada como alimento vivo ou farinha proteica para peixes, aves e pequenos animais. <em>(Obs.: para pescaria como isca viva no anzol não costuma ser a melhor escolha por liberar fluido amarelado com cheiro forte.)</em>"
+        ]
+      },
+      {
+        heading: "Por que ela é a preferida para minhocários?",
+        bullets: [
+          "<strong>Alta reprodução:</strong> multiplica-se rápido em ambientes fechados (caixas composteiras ou canteiros).",
+          "<strong>Trabalho em grupo:</strong> diferente das minhocas nativas solitárias, vive em colônia no mesmo espaço, acelerando muito o processamento dos resíduos.",
+          "<strong>Resistência:</strong> adapta-se bem a variações de temperatura e manuseio constante."
+        ]
+      }
+    ],
+    ctaLabel: "Comprar minhocas no WhatsApp →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de comprar *Minhocas Vermelhas da Califórnia* (R$ 200 / mil unidades + frete).",
+    images: ["img/organismo-vivo/minhocas-1.png"]
+  },
+  {
+    id: "hidroponia",
+    kicker: "Alimentos frescos, limpos e com pouco trabalho",
+    title: "Implantação de Horta Hidropônica Familiar",
+    badges: [
+      { text: "Materiais + mão de obra qualificada", variant: "default" },
+      { text: "Somente no DF e Entorno", variant: "region" }
+    ],
+    desc: "Elaboramos e implantamos seu projeto de horta hidropônica para abastecimento familiar. Utilizamos o sistema de parede (ou cerca) em zigue-zague, geralmente com 4 barras inteiras de cano de 100 mm de diâmetro e 6 metros de comprimento na horizontal, empilhadas verticalmente até 1,50 m de altura. Consulte preços e condições.",
+    ctaLabel: "Consultar horta hidropônica →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de consultar preços e condições para *Implantação de Horta Hidropônica Familiar* (DF e Entorno).",
+    images: ["img/organismo-vivo/hidroponia-1.jpg"]
+  },
+  {
+    id: "fossa-fse",
+    kicker: "Saneamento básico rural ecológico",
+    title: "FSE — Fossa Séptica Econômica",
+    badges: [
+      { text: "920 L (4 × 230 L) • até 99% de tratamento", variant: "default" },
+      { text: "Somente no DF e Entorno", variant: "region" }
+    ],
+    desc: "Sistema de tratamento ecológico dos resíduos sanitários composto por quatro bombonas (tambores) plásticas enterradas em linha reta, totalizando 920 litros de volume bruto (4 × 230 L). Interligadas por tubulação interna com conexões tipo \"T\" para reter sólidos flutuantes, as primeiras câmaras fazem decantação e digestão anaeróbia do lodo, enquanto as últimas realizam a clarificação — devolvendo a água à natureza com 99% dos contaminantes eliminados. Serviço completo com materiais e mão de obra qualificada.",
+    ctaLabel: "Consultar Fossa Séptica Econômica →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de consultar preços e condições para *FSE — Fossa Séptica Econômica* (DF e Entorno).",
+    images: ["img/organismo-vivo/fossa-fse-1.jpg"]
+  },
+  {
+    id: "agua-chuva",
+    kicker: "Captação, armazenamento e piscicultura",
+    title: "Captação de Água da Chuva e Tanques de Geomembrana",
+    badges: [
+      { text: "Tanques de 5 a 500 mil litros", variant: "default" },
+      { text: "Orientação para criação de tilápias", variant: "default" }
+    ],
+    desc: "Elaboramos projetos de captação, armazenamento e uso racional da água da chuva nos telhados de residências e galpões. Também construímos tanques elevados ou escavados de geomembrana com capacidade de 5 a 500 mil litros e orientamos toda a criação de tilápias.",
+    ctaLabel: "Solicitar projeto de água e tanques →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de solicitar informações sobre *Captação de Água da Chuva e Tanques de Geomembrana*.",
+    images: [
+      "img/organismo-vivo/agua-chuva-1.jpg",
+      "img/organismo-vivo/agua-chuva-2.jpg",
+      "img/organismo-vivo/agua-chuva-3.jpg",
+      "img/organismo-vivo/agua-chuva-4.jpg"
+    ]
+  },
+  {
+    id: "galinha-caipira",
+    kicker: "Sistema livre com área de proteção",
+    title: "Criação de Galinha Caipira",
+    badges: [
+      { text: "Projeto completo", variant: "default" },
+      { text: "Capacitação, materiais e mão de obra", variant: "default" }
+    ],
+    desc: "Elaboração de projeto completo para criação de galinha caipira em sistema livre, com área de proteção e alimentação. Oferecemos capacitação, materiais e mão de obra para instalações, pintos, ração, medicamentos e orientações gerais.",
+    ctaLabel: "Solicitar projeto de galinha caipira →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de solicitar orçamento para *Projeto de Criação de Galinha Caipira em Sistema Livre*.",
+    images: [
+      "img/organismo-vivo/galinha-caipira-1.jpg",
+      "img/organismo-vivo/galinha-caipira-2.jpg",
+      "img/organismo-vivo/galinha-caipira-3.jpg",
+      "img/organismo-vivo/galinha-caipira-4.jpg",
+      "img/organismo-vivo/galinha-caipira-5.jpg",
+      "img/organismo-vivo/galinha-caipira-6.jpg"
+    ]
+  },
+  {
+    id: "viveiro-mudas",
+    kicker: "Produção própria em escala",
+    title: "Construção de Viveiro de Mudas",
+    badges: [
+      { text: "10 a 100 mil mudas/ano", variant: "default" },
+      { text: "Mão de obra especializada", variant: "default" }
+    ],
+    desc: "Projeto completo de construção de viveiro de mudas com capacidade de 10 a 100 mil mudas por ano: escolha do local, dimensionamento, relação de materiais e equipamentos, preparo da terra, recipientes, plantio, adubação e cuidados com as mudas, além de mão de obra especializada.",
+    ctaLabel: "Solicitar projeto de viveiro →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de solicitar proposta para *Construção de Viveiro de Mudas*.",
+    images: [
+      "img/organismo-vivo/viveiro-1.jpg",
+      "img/organismo-vivo/viveiro-2.jpg",
+      "img/organismo-vivo/viveiro-3.jpg",
+      "img/organismo-vivo/viveiro-4.jpg"
+    ]
+  },
+  {
+    id: "saf",
+    kicker: "Produção regenerativa e biodiversa",
+    title: "SAF — Sistema Agroflorestal",
+    badges: [
+      { text: "Projeto, implantação e manejo", variant: "default" },
+      { text: "Sementes, mudas e treinamento", variant: "default" }
+    ],
+    desc: "Elaboração de projeto e implantação de SAF — Sistema Agroflorestal biodiverso. Fornecemos informações técnicas, sementes, mudas, treinamento, implantação e manejo completo do seu sistema agroflorestal.",
+    ctaLabel: "Solicitar projeto de SAF →",
+    whatsappText: "Olá! Vim pela seção *Organismo Vivo* da Planta que Cresce e gostaria de solicitar informações sobre *Elaboração e Implantação de SAF — Sistema Agroflorestal*.",
+    images: [
+      "img/organismo-vivo/saf-1.jpg",
+      "img/organismo-vivo/saf-2.jpg",
+      "img/organismo-vivo/saf-3.jpg"
+    ]
+  }
+];
+
+const organismoPhotoIndex = {};
+
+function renderOrganismoVivo() {
+  const container = document.getElementById("organismoVivoGrid");
+  if (!container) return;
+
+  container.innerHTML = organismoVivoOfferings
+    .map((item) => {
+      const currentIdx = organismoPhotoIndex[item.id] || 0;
+      const currentSrc = item.images[currentIdx] || item.images[0];
+      const hasMany = item.images.length > 1;
+
+      const navHtml = hasMany
+        ? `
+          <button type="button" class="organismo-nav-btn prev" onclick="event.stopPropagation(); stepOrganismoPhoto('${item.id}', -1)" aria-label="Foto anterior de ${escapeHtml(item.title)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button type="button" class="organismo-nav-btn next" onclick="event.stopPropagation(); stepOrganismoPhoto('${item.id}', 1)" aria-label="Próxima foto de ${escapeHtml(item.title)}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <span class="organismo-photo-count" id="orgCount-${item.id}">${currentIdx + 1} / ${item.images.length}</span>
+        `
+        : "";
+
+      const thumbsHtml = hasMany
+        ? `
+          <div class="organismo-thumbs" id="orgThumbs-${item.id}">
+            ${item.images
+              .map(
+                (src, idx) => `
+                  <button
+                    type="button"
+                    class="organismo-thumb-btn ${idx === currentIdx ? "active" : ""}"
+                    onclick="selectOrganismoPhoto('${item.id}', ${idx})"
+                    aria-label="Ver foto ${idx + 1} de ${escapeHtml(item.title)}"
+                  >
+                    <img src="${src}" alt="${escapeHtml(item.title)} — foto ${idx + 1}" loading="lazy" />
+                  </button>
+                `
+              )
+              .join("")}
+          </div>
+        `
+        : "";
+
+      const badgesHtml = item.badges
+        .map((b) => `<span class="organismo-badge ${b.variant !== "default" ? b.variant : ""}">${escapeHtml(b.text)}</span>`)
+        .join("");
+
+      const detailsHtml = item.detailsGroups
+        ? `
+          <details class="organismo-details">
+            <summary>${escapeHtml(item.detailsTitle)}</summary>
+            <div class="organismo-details-content">
+              ${item.detailsGroups
+                .map(
+                  (grp) => `
+                    <div>
+                      <h5>${escapeHtml(grp.heading)}</h5>
+                      <ul>${grp.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
+                    </div>
+                  `
+                )
+                .join("")}
+            </div>
+          </details>
+        `
+        : "";
+
+      return `
+        <article class="organismo-card ${item.featuredWide ? "is-featured-wide" : ""}" data-org-id="${item.id}">
+          <div class="organismo-gallery">
+            <div class="organismo-gallery-stage" onclick="openOrganismoLightbox('${item.id}')">
+              <img id="orgMainImg-${item.id}" src="${currentSrc}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              ${navHtml}
+            </div>
+            ${thumbsHtml}
+          </div>
+
+          <div class="organismo-card-body">
+            <span class="organismo-card-kicker">${escapeHtml(item.kicker)}</span>
+            <h4>${escapeHtml(item.title)}</h4>
+            <div class="organismo-badges-row">${badgesHtml}</div>
+            <p class="organismo-desc">${escapeHtml(item.desc)}</p>
+            ${detailsHtml}
+            <div class="organismo-card-footer">
+              <button type="button" class="pill-btn pill-dark-outline" onclick="requestOrganismoItem('${item.id}')">
+                ${escapeHtml(item.ctaLabel)}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function selectOrganismoPhoto(itemId, idx) {
+  const item = organismoVivoOfferings.find((o) => o.id === itemId);
+  if (!item || idx < 0 || idx >= item.images.length) return;
+  organismoPhotoIndex[itemId] = idx;
+
+  const mainImg = document.getElementById(`orgMainImg-${itemId}`);
+  if (mainImg) mainImg.src = item.images[idx];
+
+  const countEl = document.getElementById(`orgCount-${itemId}`);
+  if (countEl) countEl.textContent = `${idx + 1} / ${item.images.length}`;
+
+  const thumbsWrap = document.getElementById(`orgThumbs-${itemId}`);
+  if (thumbsWrap) {
+    thumbsWrap.querySelectorAll(".organismo-thumb-btn").forEach((btn, bIdx) => {
+      btn.classList.toggle("active", bIdx === idx);
+    });
+  }
+}
+
+function stepOrganismoPhoto(itemId, delta) {
+  const item = organismoVivoOfferings.find((o) => o.id === itemId);
+  if (!item || item.images.length <= 1) return;
+  const cur = organismoPhotoIndex[itemId] || 0;
+  const next = (cur + delta + item.images.length) % item.images.length;
+  selectOrganismoPhoto(itemId, next);
+}
+
+function requestOrganismoItem(itemId) {
+  const item = organismoVivoOfferings.find((o) => o.id === itemId);
+  if (!item) return;
+  openDirectWhatsapp(item.whatsappText);
+}
+
+// Lightbox de ampliação de fotos e mapa
+const mediaLightboxOverlay = document.getElementById("mediaLightboxOverlay");
+const mediaLightboxImg = document.getElementById("mediaLightboxImg");
+const mediaLightboxCaption = document.getElementById("mediaLightboxCaption");
+const mediaLightboxClose = document.getElementById("mediaLightboxClose");
+
+function openMediaLightbox(src, caption) {
+  if (!mediaLightboxOverlay || !mediaLightboxImg) return;
+  mediaLightboxImg.src = src;
+  mediaLightboxImg.alt = caption || "";
+  if (mediaLightboxCaption) mediaLightboxCaption.textContent = caption || "";
+  mediaLightboxOverlay.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function openOrganismoLightbox(itemId) {
+  const item = organismoVivoOfferings.find((o) => o.id === itemId);
+  if (!item) return;
+  const idx = organismoPhotoIndex[itemId] || 0;
+  const suffix = item.images.length > 1 ? ` (Foto ${idx + 1} de ${item.images.length})` : "";
+  openMediaLightbox(item.images[idx], `${item.title}${suffix}`);
+}
+
+function closeMediaLightbox() {
+  if (!mediaLightboxOverlay) return;
+  mediaLightboxOverlay.hidden = true;
+  document.body.style.overflow = "";
+}
+
+if (mediaLightboxClose && mediaLightboxOverlay) {
+  mediaLightboxClose.addEventListener("click", closeMediaLightbox);
+  mediaLightboxOverlay.addEventListener("click", (e) => {
+    if (e.target === mediaLightboxOverlay) closeMediaLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !mediaLightboxOverlay.hidden) closeMediaLightbox();
+  });
+}
+
+// Movimento suave do Mapa Agroecológico acompanhando o scroll da página
+const organismoMapFrame = document.getElementById("organismoMapFrame");
+const organismoMapImg = document.getElementById("organismoMapImg");
+let mapScrollRaf = null;
+
+function updateOrganismoMapScroll() {
+  mapScrollRaf = null;
+  if (!organismoMapFrame || !organismoMapImg) return;
+
+  const frameH = organismoMapFrame.clientHeight;
+  const imgH = organismoMapImg.offsetHeight;
+  const maxPan = Math.max(0, imgH - frameH);
+  if (maxPan <= 0) {
+    organismoMapImg.style.transform = "translate3d(0, 0, 0)";
+    return;
+  }
+
+  const rect = organismoMapFrame.getBoundingClientRect();
+  const vh = window.innerHeight || 800;
+  const headerOffset = 120;
+
+  // Progresso de 0 (quando o topo do container chega na parte inferior da tela)
+  // até 1 (quando o container sobe próximo ao topo do cabeçalho)
+  const startY = vh * 0.82;
+  const endY = headerOffset - frameH * 0.35;
+  const rawProgress = (startY - rect.top) / (startY - endY);
+  const progress = Math.min(1, Math.max(0, rawProgress));
+
+  const translateY = -(progress * maxPan);
+  organismoMapImg.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+}
+
+function scheduleOrganismoMapScroll() {
+  if (mapScrollRaf !== null) return;
+  mapScrollRaf = window.requestAnimationFrame(updateOrganismoMapScroll);
+}
+
+if (organismoMapFrame && organismoMapImg) {
+  window.addEventListener("scroll", scheduleOrganismoMapScroll, { passive: true });
+  window.addEventListener("resize", scheduleOrganismoMapScroll, { passive: true });
+  organismoMapImg.addEventListener("load", scheduleOrganismoMapScroll);
+}
+
 // Inicialização
 renderProducts();
 renderServices();
+renderOrganismoVivo();
 updateBadges();
-renderOrderSummary();
 updateActiveNav();
+scheduleOrganismoMapScroll();
