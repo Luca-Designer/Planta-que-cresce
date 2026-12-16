@@ -34,6 +34,7 @@ body {
   color: var(--forest);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -2815,12 +2816,14 @@ button {
 
 .order-checkout-grid {
   display: grid;
-  grid-template-columns: 1.18fr 0.92fr;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
   gap: 2rem;
   align-items: start;
 }
 
 .order-summary-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--white);
   border: 1px solid var(--border);
   padding: 1.7rem;
@@ -2858,6 +2861,8 @@ button {
 }
 
 .order-table-block {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -3106,6 +3111,8 @@ button {
 
 /* Formulário de dados, CEP, comprovante e confirmação */
 .order-form-card {
+  min-width: 0;
+  max-width: 100%;
   gap: 1.1rem;
 }
 
@@ -3347,11 +3354,108 @@ button {
 
 @media (max-width: 1020px) {
   .order-checkout-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 680px) {
+  .order-table-wrap {
+    overflow-x: visible;
+    border: none;
+  }
+
+  .order-table,
+  .order-table tbody,
+  .order-table tr,
+  .order-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .order-table thead {
+    display: none;
+  }
+
+  .order-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .order-table tr {
+    border: 1px solid #e3ddd0;
+    background: var(--porcelain);
+    padding: 0.75rem 0.85rem;
+  }
+
+  .order-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid rgba(20, 62, 41, 0.08);
+    text-align: right;
+    white-space: normal;
+  }
+
+  .order-table td:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .order-table td::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--forest-soft);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .order-table td.order-species-cell {
+    display: block;
+    text-align: left;
+    padding-top: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .order-table td.order-species-cell::before {
+    display: none;
+  }
+
+  .order-table td.order-table-empty {
+    display: block;
+    text-align: center;
+    padding: 0.85rem 0.5rem !important;
+  }
+
+  .order-table td.order-table-empty::before {
+    display: none;
+  }
+
+  .order-table .col-center,
+  .order-table .col-right {
+    text-align: right;
+    white-space: normal;
+  }
+
+  .order-size-select {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .order-table-header {
+    flex-wrap: wrap;
+  }
+
+  .order-total-row {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
   .form-row-two,
   .delivery-radio-row,
   .confirm-toggle-row {
@@ -3364,6 +3468,6 @@ button {
 
   .order-summary-card,
   .contact-form {
-    padding: 1.25rem;
+    padding: 1.15rem;
   }
 }

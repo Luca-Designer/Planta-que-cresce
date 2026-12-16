@@ -1309,11 +1309,11 @@ function renderOrderSummary() {
         const rowTotal = unit !== null ? formatBRL(unit * item.qty) : "Sob consulta";
         return `
           <tr>
-            <td class="order-species-cell">
+            <td class="order-species-cell" data-label="Espécie">
               <strong>${escapeHtml(item.name)}</strong>
               <small>${escapeHtml(item.scientific)}</small>
             </td>
-            <td class="col-center">
+            <td class="col-center" data-label="Quantidade">
               <div class="order-qty-control">
                 <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
                 <span class="order-qty-val">${item.qty}</span>
@@ -1321,8 +1321,8 @@ function renderOrderSummary() {
                 <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
               </div>
             </td>
-            <td class="col-right">${formatBRL(unit)}</td>
-            <td class="col-right"><strong>${rowTotal}</strong></td>
+            <td class="col-right" data-label="Valor Unitário">${formatBRL(unit)}</td>
+            <td class="col-right" data-label="Valor Total"><strong>${rowTotal}</strong></td>
           </tr>
         `;
       })
@@ -1346,11 +1346,11 @@ function renderOrderSummary() {
         const rowTotal = unitPrice * item.qty;
         return `
           <tr>
-            <td class="order-species-cell">
+            <td class="order-species-cell" data-label="Espécie">
               <strong>${escapeHtml(item.name)}</strong>
               <small>${escapeHtml(item.scientific)}</small>
             </td>
-            <td>
+            <td data-label="Tamanho">
               <select class="order-size-select" aria-label="Tamanho da muda de ${escapeHtml(item.name)}" onchange="changeMudaSize('${item.cartKey}', this.value)">
                 ${MUDA_SIZES.map(
                   (sz) =>
@@ -1358,7 +1358,7 @@ function renderOrderSummary() {
                 ).join("")}
               </select>
             </td>
-            <td class="col-center">
+            <td class="col-center" data-label="Quantidade">
               <div class="order-qty-control">
                 <button type="button" class="qty-btn" onclick="changeQty('${item.cartKey}', -1)" aria-label="Diminuir quantidade">-</button>
                 <span class="order-qty-val">${item.qty}</span>
@@ -1366,8 +1366,8 @@ function renderOrderSummary() {
                 <button type="button" class="order-row-remove" onclick="removeFromCart('${item.cartKey}')" aria-label="Remover ${escapeHtml(item.name)}" title="Remover">✕</button>
               </div>
             </td>
-            <td class="col-right">${formatBRL(unitPrice)}</td>
-            <td class="col-right"><strong>${formatBRL(rowTotal)}</strong></td>
+            <td class="col-right" data-label="Valor Unitário">${formatBRL(unitPrice)}</td>
+            <td class="col-right" data-label="Valor Total"><strong>${formatBRL(rowTotal)}</strong></td>
           </tr>
         `;
       })
